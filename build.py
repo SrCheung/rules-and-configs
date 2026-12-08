@@ -70,6 +70,12 @@ def render_openclash(policy):
     for name, original in policy["rule-providers"].items():
         path = "./rule_provider/personal-" + Path(original["path"]).name
         providers[provider_names[name]] = {**original, "path": path}
+    # OpenClash mainland bypass adds a Fake-IP filter that uses this rule-set name.
+    providers["oc-cn-domain"] = {
+        **providers["cn_domain"],
+        "path": "./rule_provider/oc-cn-domain.mrs",
+        "interval": 43200,
+    }
 
     def map_target(target):
         return target if target in BUILTIN_TARGETS else group_names[target]

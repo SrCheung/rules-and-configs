@@ -2,6 +2,8 @@
 
 [personal-routing.conf](personal-routing.conf) 是含 [YAML] 段的覆写模块，以 OpenClash v0.48.002 的模块格式制作。它完整替换运行配置中的策略组、规则集和分流规则。每份基础配置通过自身的节点或 `proxy-providers` 提供代理，并可独立维护 DNS 等设置。[OpenClash 覆写模块格式](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/16-overwrite-module-format.md)
 
+模块为现有 DNS 分流提供 `private_domain` 和 `cn_domain`，并为 OpenClash 的大陆绕过保留 `oc-cn-domain`。三者均取用公开规则集。
+
 ## 应用
 
 1. 在 OpenClash 首页的「覆写模块」添加 personal-routing.conf。通过 URL 添加时，路由器需要能直接下载到该 .conf 的正文。
