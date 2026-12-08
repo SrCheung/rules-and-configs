@@ -2,6 +2,36 @@
 
 这个私有仓库管理个人分流策略、FlClash 扩展脚本和 OpenClash 覆写模块。每家机场继续在客户端里单独维护订阅。
 
+## 规则集 URL
+
+下列地址与 [policy.json](rulesets/policy.json) 中的 `rule-providers` 一致。配置时填写对应的 URL、`behavior` 和 `format`。
+
+| 规则集 | behavior / format | URL |
+| --- | --- | --- |
+| 局域网域名 `lan-domain` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs> |
+| 局域网 IP `lan-ip` | `ipcidr` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs> |
+| OpenAI `openai` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs> |
+| Gemini `gemini` | `classical` / `yaml` | <https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml> |
+| Claude `claude` | `classical` / `yaml` | <https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml> |
+| GitHub `github` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs> |
+| YouTube `youtube` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs> |
+| 下载 `download` | `classical` / `yaml` | <https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Download/Download.yaml> |
+| 国内域名 `china-domain` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs> |
+| 国内 IP `china-ip` | `ipcidr` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs> |
+| 海外域名 `overseas` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs> |
+
+## 仓库文件地址
+
+| 文件 | GitHub 查看 | Raw URL |
+| --- | --- | --- |
+| 共用分流策略 JSON | [policy.json](rulesets/policy.json) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/rulesets/policy.json> |
+| FlClash 扩展脚本 | [dynamic-country.js](configs/flclash/dynamic-country.js) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js> |
+| OpenClash 覆写模块 | [personal-routing.conf](configs/openclash/personal-routing.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/openclash/personal-routing.conf> |
+
+本表的仓库文件需要 GitHub 访问权限。客户端长期远程同步时，使用设备可以授权下载文件的固定 HTTPS 地址。
+
+## 目录
+
 | 位置 | 用途 |
 | --- | --- |
 | [规则集与路由策略](rulesets/README.md) | 两个客户端共用的规则源、规则顺序和策略组选项 |
@@ -21,7 +51,7 @@
    node --check configs/flclash/dynamic-country.js
    ~~~
 
-3. 检查 Git 差异，提交策略源、对应的生成文件和有变动的使用说明。提交信息记清改动原因和验证结果。
+3. 检查 Git 差异，提交策略源、对应的生成文件和有变动的使用说明。规则集 URL 有变化时，同步更新首页表格。提交信息记清改动原因和验证结果。
 4. 按对应客户端的 README 应用，验证规则命中和可用节点。回退时还原对应 Git 提交中的生成文件并重新应用。
 
 机场订阅链接、节点凭据和本机参数保存在各设备的客户端中。需要保存本机配置副本时，可以用 `*.local.*` 文件名使 Git 忽略它。
