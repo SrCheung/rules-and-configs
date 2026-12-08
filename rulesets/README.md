@@ -14,4 +14,4 @@
 2. 添加内联规则时，先核对其匹配范围和所引用的策略组。当前局域网直连排在开头，自定义分流在通用规则集前面，MATCH 收尾。[Mihomo 路由规则](https://wiki.metacubex.one/config/rules/)
 3. 在仓库根目录运行 **python build.py** 和 **python build.py --check**，再按 [FlClash](../configs/flclash/README.md) 或 [OpenClash](../configs/openclash/README.md) 的步骤应用。
 
-构建时，OpenClash 的自用组和大部分规则集使用独立的名称前缀。局域网和国内域名规则集保留 `private_domain` 和 `cn_domain` 两个名称，供现有 DNS 分流配置引用。[构建脚本](../build.py)中的 `FLCLASH_ONLY_RULE_MATCHES` 列出仅供 FlClash 使用的匹配条件。生成 OpenClash 模块时会跳过这些规则。
+OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部分规则集使用 `personal-` 前缀，局域网和国内域名规则集保留 `private_domain` 和 `cn_domain` 两个名称，供现有 DNS 分流配置引用。[构建脚本](../build.py)中的 `FLCLASH_ONLY_RULE_MATCHES` 列出仅供 FlClash 使用的匹配条件。生成 OpenClash 模块时会跳过这些规则。

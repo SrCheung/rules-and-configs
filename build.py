@@ -41,28 +41,26 @@ def render_flclash(policy):
 
 
 def render_openclash(policy):
-    group_names = {group["name"]: "自用-" + group["name"] for group in policy["proxy-groups"]}
+    group_names = {group["name"] for group in policy["proxy-groups"]}
     # Existing DNS nameserver policies reference these two rule-set names.
     dns_provider_names = {"lan-domain": "private_domain", "china-domain": "cn_domain"}
     provider_names = {
         name: dns_provider_names.get(name, "personal-" + name)
         for name in policy["rule-providers"]
     }
-    default_group = group_names["默认代理"]
-    basic_exits = [group_names["全局自动测速"], group_names["手动节点"]]
+    default_group = "默认代理"
+    basic_exits = ["全局自动测速", "手动节点"]
 
     groups = []
     for original in policy["proxy-groups"]:
         name = original["name"]
-        group = {**original, "name": group_names[name]}
+        group = original.copy()
         if name in {"全局自动测速", "手动节点"}:
             group.pop("proxies", None)
             group["include-all"] = True
         elif name == "默认代理":
             group["proxies"] = basic_exits.copy()
-        elif name == "下载":
-            group["proxies"] = [group_names.get(target, target) for target in original["proxies"]]
-        else:
+        elif name != "下载":
             group["proxies"] = [default_group, *basic_exits]
         groups.append(group)
 
@@ -77,8 +75,9 @@ def render_openclash(policy):
         "interval": 43200,
     }
 
-    def map_target(target):
-        return target if target in BUILTIN_TARGETS else group_names[target]
+    def validate_target(target):
+        if target not in BUILTIN_TARGETS and target not in group_names:
+            raise ValueError(f"未知的分流目标：{target}")
 
     rules = []
     for rule in policy["rules"]:
@@ -87,9 +86,11 @@ def render_openclash(policy):
             continue
         if rule.startswith("RULE-SET,"):
             kind, provider, target, *options = rule.split(",")
-            rules.append(",".join([kind, provider_names[provider], map_target(target), *options]))
+            validate_target(target)
+            rules.append(",".join([kind, provider_names[provider], target, *options]))
         else:
-            rules.append(expression + "," + map_target(target))
+            validate_target(target)
+            rules.append(rule)
 
     header = """# OpenClash 本地覆写模块
 # 在匹配配置文件中选用现有的机场配置，节点由该配置提供。
