@@ -42,7 +42,12 @@ def render_flclash(policy):
 
 def render_openclash(policy):
     group_names = {group["name"]: "自用-" + group["name"] for group in policy["proxy-groups"]}
-    provider_names = {name: "personal-" + name for name in policy["rule-providers"]}
+    # Existing DNS nameserver policies reference these two rule-set names.
+    dns_provider_names = {"lan-domain": "private_domain", "china-domain": "cn_domain"}
+    provider_names = {
+        name: dns_provider_names.get(name, "personal-" + name)
+        for name in policy["rule-providers"]
+    }
     default_group = group_names["默认代理"]
     basic_exits = [group_names["全局自动测速"], group_names["手动节点"]]
 
