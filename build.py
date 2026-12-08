@@ -82,10 +82,10 @@ def render_openclash(policy):
 
     header = """# OpenClash 本地覆写模块
 # 在匹配配置文件中选用现有的机场配置，节点由该配置提供。
-# 本模块替换该配置的分流规则，前置自用策略组。
+# 本模块以自用策略组、规则集和分流规则完整替换配置中的对应字段。
 [YAML]
 """
-    overlay = {"+proxy-groups": groups, "rule-providers": providers, "rules!": rules}
+    overlay = {"proxy-groups!": groups, "rule-providers!": providers, "rules!": rules}
     return header + yaml.safe_dump(overlay, allow_unicode=True, sort_keys=False, width=200)
 
 
