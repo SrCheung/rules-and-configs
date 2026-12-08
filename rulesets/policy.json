@@ -30,11 +30,11 @@
     },
     "gemini": {
       "type": "http",
-      "behavior": "classical",
-      "format": "yaml",
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs",
       "proxy": "DIRECT",
-      "path": "./rule_providers/gemini.yaml",
+      "path": "./rule_providers/google-gemini.mrs",
       "interval": 86400
     },
     "claude": {
@@ -99,6 +99,51 @@
       "proxy": "DIRECT",
       "path": "./rule_providers/overseas.mrs",
       "interval": 86400
+    },
+    "google-play": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.mrs",
+      "proxy": "DIRECT",
+      "path": "./rule_providers/google-play.mrs",
+      "interval": 86400
+    },
+    "netflix": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs",
+      "proxy": "DIRECT",
+      "path": "./rule_providers/netflix.mrs",
+      "interval": 86400
+    },
+    "disney": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs",
+      "proxy": "DIRECT",
+      "path": "./rule_providers/disney.mrs",
+      "interval": 86400
+    },
+    "javdb": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/javdb.mrs",
+      "proxy": "DIRECT",
+      "path": "./rule_providers/javdb.mrs",
+      "interval": 86400
+    },
+    "pikpak": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.mrs",
+      "proxy": "DIRECT",
+      "path": "./rule_providers/pikpak.mrs",
+      "interval": 86400
     }
   },
   "rules": [
@@ -122,11 +167,25 @@
     "DOMAIN-KEYWORD,camel-hub,Google",
     "DOMAIN-KEYWORD,muse,默认代理",
     "DOMAIN-KEYWORD,meta,默认代理",
+    "PROCESS-NAME,com.android.vending,全局自动测速",
+    "PROCESS-NAME,com.google.android.apps.bard,Gemini",
+    "PROCESS-NAME,com.google.android.youtube,YouTube",
+    "RULE-SET,google-play,全局自动测速",
+    "DOMAIN,android.apis.google.com,全局自动测速",
+    "DOMAIN,android.clients.google.com,全局自动测速",
+    "DOMAIN,dl.google.com,全局自动测速",
+    "DOMAIN,dl-ssl.google.com,全局自动测速",
+    "DOMAIN-SUFFIX,gvt1.com,全局自动测速",
     "RULE-SET,openai,OpenAI",
     "RULE-SET,gemini,Gemini",
     "RULE-SET,claude,Claude",
     "RULE-SET,github,GitHub",
     "RULE-SET,youtube,YouTube",
+    "RULE-SET,netflix,Netflix",
+    "RULE-SET,disney,Disney+",
+    "RULE-SET,javdb,JAVDb",
+    "RULE-SET,pikpak,PikPak",
+    "DOMAIN-SUFFIX,dssedge.com,Disney+",
     "RULE-SET,download,下载",
     "RULE-SET,china-domain,DIRECT",
     "RULE-SET,overseas,默认代理",
@@ -222,6 +281,50 @@
         "香港自动",
         "日本自动",
         "美国自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "Netflix",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "Disney+",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "JAVDb",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "PikPak",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
         "手动节点"
       ]
     },

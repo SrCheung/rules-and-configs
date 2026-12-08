@@ -4,7 +4,7 @@
 
 ## 规则来源
 
-局域网、国内、海外、OpenAI、GitHub 和 YouTube 由 MetaCubeX 提供，Gemini、Claude 和下载由 blackmatrix7 提供。[MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat) · [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)
+当前规则集来自 MetaCubeX 和 blackmatrix7。各规则集的地址、匹配行为和文件格式以[仓库首页的 URL 表](../README.md#规则集-url)为准。[MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat) · [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)
 
 客户端运行时按各规则集的 interval 刷新上游内容，初始设置为 86400 秒。规则集名称、匹配顺序和出口调整在这里修改，再生成客户端文件。
 

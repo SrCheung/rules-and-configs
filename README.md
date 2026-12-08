@@ -11,7 +11,7 @@
 | 局域网域名 `lan-domain` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs> |
 | 局域网 IP `lan-ip` | `ipcidr` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs> |
 | OpenAI `openai` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs> |
-| Gemini `gemini` | `classical` / `yaml` | <https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml> |
+| Gemini `gemini` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs> |
 | Claude `claude` | `classical` / `yaml` | <https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml> |
 | GitHub `github` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs> |
 | YouTube `youtube` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs> |
@@ -19,6 +19,11 @@
 | 国内域名 `china-domain` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs> |
 | 国内 IP `china-ip` | `ipcidr` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs> |
 | 海外域名 `overseas` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs> |
+| Google Play `google-play` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.mrs> |
+| Netflix `netflix` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs> |
+| Disney+ `disney` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs> |
+| JAVDb `javdb` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/javdb.mrs> |
+| PikPak `pikpak` | `domain` / `mrs` | <https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.mrs> |
 
 ## 仓库文件地址
 
