@@ -11,6 +11,26 @@ FLCLASH = ROOT / "configs" / "flclash"
 OPENCLASH = ROOT / "configs" / "openclash"
 POLICY_MARKER = "/* GENERATED_POLICY */ null"
 BUILTIN_TARGETS = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GLOBAL"}
+FLCLASH_ONLY_RULE_MATCHES = {
+    "AND,((PROCESS-NAME,cloudflared.exe),(NETWORK,TCP),(DST-PORT,7844))",
+    "DOMAIN-KEYWORD,muse",
+    "DOMAIN-KEYWORD,meta",
+    "DOMAIN-KEYWORD,nvidia",
+    "DOMAIN-KEYWORD,camel-hub",
+    "DOMAIN-SUFFIX,photo-api.adobe.io",
+    "DOMAIN-SUFFIX,ic.adobe.io",
+    "DOMAIN-SUFFIX,cc-api-data.adobe.io",
+    "DOMAIN-SUFFIX,prod.adobegenuine.com",
+    "DOMAIN-REGEX,^[a-zA-Z0-9]{10}[a-zA-Z0-9]?[a-zA-Z0-9]?\\.(adobe\\.io|adobestats\\.io|prod\\.cloud\\.adobe\\.io)$",
+    "DOMAIN-KEYWORD,adobe.com",
+    "DOMAIN-KEYWORD,adobestats.io",
+    "DOMAIN,api.mcneel.com",
+    "DOMAIN-SUFFIX,autodesk.com",
+    "DOMAIN-SUFFIX,autodesk.net",
+    "DOMAIN-SUFFIX,autodesk.io",
+    "DOMAIN-SUFFIX,autodesk.com.cn",
+    "DOMAIN-SUFFIX,adsk.com.cn",
+}
 
 
 def render_flclash(policy):
@@ -51,19 +71,18 @@ def render_openclash(policy):
 
     rules = []
     for rule in policy["rules"]:
-        if "(PROCESS-NAME,cloudflared.exe)" in rule:
+        expression, _, target = rule.rpartition(",")
+        if expression in FLCLASH_ONLY_RULE_MATCHES:
             continue
         if rule.startswith("RULE-SET,"):
             kind, provider, target, *options = rule.split(",")
             rules.append(",".join([kind, provider_names[provider], map_target(target), *options]))
         else:
-            expression, _, target = rule.rpartition(",")
             rules.append(expression + "," + map_target(target))
 
     header = """# OpenClash 本地覆写模块
 # 在匹配配置文件中选用现有的机场配置，节点由该配置提供。
 # 本模块替换该配置的分流规则，前置自用策略组。
-# Windows 本机的 cloudflared.exe 进程规则继续由电脑端处理。
 [YAML]
 """
     overlay = {"+proxy-groups": groups, "rule-providers": providers, "rules!": rules}

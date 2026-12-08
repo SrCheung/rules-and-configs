@@ -11,5 +11,5 @@
 ## 更新和回退
 
 - 改动共用规则时编辑 [policy.json](../../rulesets/policy.json)，在仓库根目录运行 **python build.py** 和 **python build.py --check**。用新模块更新原有模块条目，再确认匹配的机场配置。
-- 修改后看启动日志和最终配置。重点检查规则集是否加载、最终 MATCH 是否指向「自用-默认代理」。Windows 本机的 cloudflared.exe 规则在 FlClash 端应用。
+- 修改后看启动日志和最终配置。重点检查规则集是否加载、最终 MATCH 是否指向「自用-默认代理」。
 - 回退单次变更时，重新应用 Git 上一个通过验证的 .conf。需要回到机场原有分流时，停用该覆写模块并应用。
