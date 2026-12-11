@@ -1,0 +1,2 @@
+# 从 rulesets/policy.json 生成；订阅时选择对应的本地策略。
+AND,((PROTOCOL,TCP),(OR,((DOMAIN-SUFFIX,parsec.app),(DOMAIN-SUFFIX,parsecgaming.com),(DOMAIN-SUFFIX,parsecusercontent.com))))

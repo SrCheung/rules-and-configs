@@ -1,0 +1,10 @@
+# 从 rulesets/policy.json 生成；订阅时选择对应的本地策略。
+DOMAIN,android.apis.google.com
+DOMAIN,android.clients.google.com
+DOMAIN,services.googleapis.cn
+DOMAIN,services.googleapis.com
+DOMAIN,dl.google.com
+DOMAIN,dl-ssl.google.com
+DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,gvt2.com
+DOMAIN-SUFFIX,gvt3.com

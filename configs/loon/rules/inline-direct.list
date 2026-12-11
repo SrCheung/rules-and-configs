@@ -1,0 +1,10 @@
+# 从 rulesets/policy.json 生成；订阅时选择对应的本地策略。
+DOMAIN-SUFFIX,apps.apple.com
+DOMAIN-SUFFIX,itunes.apple.com
+DOMAIN-SUFFIX,mzstatic.com
+DOMAIN-SUFFIX,windowsupdate.com
+DOMAIN-SUFFIX,delivery.mp.microsoft.com
+DOMAIN-SUFFIX,update.microsoft.com
+DOMAIN-SUFFIX,do.dsp.mp.microsoft.com
+DOMAIN,emdl.ws.microsoft.com
+DOMAIN,tsfe.trafficshaping.dsp.mp.microsoft.com
