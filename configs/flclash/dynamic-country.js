@@ -324,6 +324,15 @@ const POLICY = {
   "rules": [
     "RULE-SET,lan-domain,DIRECT",
     "RULE-SET,lan-ip,DIRECT,no-resolve",
+    "DOMAIN-SUFFIX,apps.apple.com,DIRECT",
+    "DOMAIN-SUFFIX,itunes.apple.com,DIRECT",
+    "DOMAIN-SUFFIX,mzstatic.com,DIRECT",
+    "DOMAIN-SUFFIX,windowsupdate.com,DIRECT",
+    "DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT",
+    "DOMAIN-SUFFIX,update.microsoft.com,DIRECT",
+    "DOMAIN-SUFFIX,do.dsp.mp.microsoft.com,DIRECT",
+    "DOMAIN,emdl.ws.microsoft.com,DIRECT",
+    "DOMAIN,tsfe.trafficshaping.dsp.mp.microsoft.com,DIRECT",
     "AND,((PROCESS-NAME,cloudflared.exe),(NETWORK,TCP),(DST-PORT,7844)),DIRECT",
     "DOMAIN-SUFFIX,photo-api.adobe.io,REJECT",
     "DOMAIN-SUFFIX,ic.adobe.io,REJECT",
@@ -342,15 +351,22 @@ const POLICY = {
     "DOMAIN-KEYWORD,camel-hub,Google",
     "DOMAIN-KEYWORD,muse,默认代理",
     "DOMAIN-KEYWORD,meta,默认代理",
-    "PROCESS-NAME,com.android.vending,全局自动测速",
+    "OR,((DOMAIN-SUFFIX,uuyc.163.com),(PROCESS-NAME,com.netease.uuremote),(PROCESS-NAME,GameViewer.exe),(PROCESS-NAME,GameViewerServer.exe),(PROCESS-NAME,GameViewerService.exe),(PROCESS-NAME,GameViewerLauncher.exe),(PROCESS-NAME,GameViewerHealthd.exe),(PROCESS-NAME,uuyc-cli.exe),(PROCESS-NAME,uuyc-mux.exe)),UU远程",
+    "AND,((NETWORK,UDP),(OR,((DOMAIN,stun.parsec.app),(DOMAIN,stun6.parsec.app),(PROCESS-NAME,parsecd.exe),(PROCESS-NAME,pservice.exe),(PROCESS-NAME,tv.parsec.client),(PROCESS-PATH-WILDCARD,*/Parsec.app/Contents/MacOS/parsecd),(PROCESS-PATH,/usr/bin/parsecd)))),DIRECT",
+    "AND,((NETWORK,TCP),(OR,((DOMAIN-SUFFIX,parsec.app),(DOMAIN-SUFFIX,parsecgaming.com),(DOMAIN-SUFFIX,parsecusercontent.com),(PROCESS-NAME,parsecd.exe),(PROCESS-NAME,pservice.exe),(PROCESS-NAME,tv.parsec.client),(PROCESS-PATH-WILDCARD,*/Parsec.app/Contents/MacOS/parsecd),(PROCESS-PATH,/usr/bin/parsecd)))),Parsec 登录",
+    "PROCESS-NAME,com.android.vending,Google Play",
     "PROCESS-NAME,com.google.android.apps.bard,Gemini",
     "PROCESS-NAME,com.google.android.youtube,YouTube",
-    "RULE-SET,google-play,全局自动测速",
-    "DOMAIN,android.apis.google.com,全局自动测速",
-    "DOMAIN,android.clients.google.com,全局自动测速",
-    "DOMAIN,dl.google.com,全局自动测速",
-    "DOMAIN,dl-ssl.google.com,全局自动测速",
-    "DOMAIN-SUFFIX,gvt1.com,全局自动测速",
+    "RULE-SET,google-play,Google Play",
+    "DOMAIN,android.apis.google.com,Google Play",
+    "DOMAIN,android.clients.google.com,Google Play",
+    "DOMAIN,services.googleapis.cn,Google Play",
+    "DOMAIN,services.googleapis.com,Google Play",
+    "DOMAIN,dl.google.com,Google Play",
+    "DOMAIN,dl-ssl.google.com,Google Play",
+    "DOMAIN-SUFFIX,gvt1.com,Google Play",
+    "DOMAIN-SUFFIX,gvt2.com,Google Play",
+    "DOMAIN-SUFFIX,gvt3.com,Google Play",
     "RULE-SET,openai,OpenAI",
     "RULE-SET,gemini,Gemini",
     "RULE-SET,claude,Claude",
@@ -427,6 +443,13 @@ const POLICY = {
       ]
     },
     {
+      "name": "Google Play",
+      "type": "select",
+      "proxies": [
+        "全局自动测速"
+      ]
+    },
+    {
       "name": "Claude",
       "type": "select",
       "proxies": [
@@ -494,6 +517,29 @@ const POLICY = {
     },
     {
       "name": "PikPak",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "UU远程",
+      "type": "select",
+      "proxies": [
+        "DIRECT",
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "Parsec 登录",
       "type": "select",
       "proxies": [
         "默认代理",
@@ -984,6 +1030,9 @@ function main(config) {
     }
     if (group.name === auto.name || group.name === "手动节点") {
       return { ...group, proxies: nodeNames };
+    }
+    if (group.name === "Google Play") {
+      return { ...group, proxies: [...group.proxies, ...nodeNames] };
     }
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };

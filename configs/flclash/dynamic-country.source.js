@@ -646,6 +646,9 @@ function main(config) {
     if (group.name === auto.name || group.name === "手动节点") {
       return { ...group, proxies: nodeNames };
     }
+    if (group.name === "Google Play") {
+      return { ...group, proxies: [...group.proxies, ...nodeNames] };
+    }
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };
   });

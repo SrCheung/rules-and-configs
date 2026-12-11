@@ -37,7 +37,22 @@ def render_flclash(policy):
     source = (FLCLASH / "dynamic-country.source.js").read_text(encoding="utf-8")
     if source.count(POLICY_MARKER) != 1:
         raise ValueError("FlClash 源文件需要一个策略占位符")
-    return source.replace(POLICY_MARKER, json.dumps(policy, ensure_ascii=False, indent=2))
+    override = json.loads((FLCLASH / "policy-overrides.json").read_text(encoding="utf-8"))
+    replacements = override["rule-replacements"]
+    groups_before = override["groups-before"]
+    groups = policy["proxy-groups"]
+    if replacements.keys() - set(policy["rules"]):
+        raise ValueError("FlClash 规则覆写找不到对应的共用规则")
+    if groups_before.keys() - {group["name"] for group in groups}:
+        raise ValueError("FlClash 策略组覆写找不到对应的共用策略组")
+    flclash_policy = {
+        **policy,
+        "rules": [item for rule in policy["rules"] for item in replacements.get(rule, [rule])],
+        "proxy-groups": [
+            item for group in groups for item in [*groups_before.get(group["name"], []), group]
+        ],
+    }
+    return source.replace(POLICY_MARKER, json.dumps(flclash_policy, ensure_ascii=False, indent=2))
 
 
 def render_openclash(policy):
