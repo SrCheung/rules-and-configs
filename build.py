@@ -40,16 +40,18 @@ def render_flclash(policy):
     override = json.loads((FLCLASH / "policy-overrides.json").read_text(encoding="utf-8"))
     replacements = override["rule-replacements"]
     groups_before = override["groups-before"]
+    omit_groups = set(override.get("omit-groups", []))
     groups = policy["proxy-groups"]
     if replacements.keys() - set(policy["rules"]):
         raise ValueError("FlClash 规则覆写找不到对应的共用规则")
-    if groups_before.keys() - {group["name"] for group in groups}:
+    if (groups_before.keys() | omit_groups) - {group["name"] for group in groups}:
         raise ValueError("FlClash 策略组覆写找不到对应的共用策略组")
     flclash_policy = {
         **policy,
         "rules": [item for rule in policy["rules"] for item in replacements.get(rule, [rule])],
         "proxy-groups": [
             item for group in groups for item in [*groups_before.get(group["name"], []), group]
+            if item["name"] not in omit_groups
         ],
     }
     return source.replace(POLICY_MARKER, json.dumps(flclash_policy, ensure_ascii=False, indent=2))

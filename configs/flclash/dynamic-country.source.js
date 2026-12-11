@@ -647,7 +647,7 @@ function main(config) {
       return { ...group, proxies: nodeNames };
     }
     if (group.name === "Google Play") {
-      return { ...group, proxies: [...group.proxies, ...nodeNames] };
+      return { ...group, proxies: [...group.proxies, ...countryLabels, ...nodeNames] };
     }
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };

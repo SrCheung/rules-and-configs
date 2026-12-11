@@ -351,9 +351,9 @@ const POLICY = {
     "DOMAIN-KEYWORD,camel-hub,Google",
     "DOMAIN-KEYWORD,muse,默认代理",
     "DOMAIN-KEYWORD,meta,默认代理",
-    "OR,((DOMAIN-SUFFIX,uuyc.163.com),(PROCESS-NAME,com.netease.uuremote),(PROCESS-NAME,GameViewer.exe),(PROCESS-NAME,GameViewerServer.exe),(PROCESS-NAME,GameViewerService.exe),(PROCESS-NAME,GameViewerLauncher.exe),(PROCESS-NAME,GameViewerHealthd.exe),(PROCESS-NAME,uuyc-cli.exe),(PROCESS-NAME,uuyc-mux.exe)),UU远程",
+    "OR,((DOMAIN-SUFFIX,uuyc.163.com),(PROCESS-NAME,com.netease.uuremote),(PROCESS-NAME,GameViewer.exe),(PROCESS-NAME,GameViewerServer.exe),(PROCESS-NAME,GameViewerService.exe),(PROCESS-NAME,GameViewerLauncher.exe),(PROCESS-NAME,GameViewerHealthd.exe),(PROCESS-NAME,uuyc-cli.exe),(PROCESS-NAME,uuyc-mux.exe)),DIRECT",
     "AND,((NETWORK,UDP),(OR,((DOMAIN,stun.parsec.app),(DOMAIN,stun6.parsec.app),(PROCESS-NAME,parsecd.exe),(PROCESS-NAME,pservice.exe),(PROCESS-NAME,tv.parsec.client),(PROCESS-PATH-WILDCARD,*/Parsec.app/Contents/MacOS/parsecd),(PROCESS-PATH,/usr/bin/parsecd)))),DIRECT",
-    "AND,((NETWORK,TCP),(OR,((DOMAIN-SUFFIX,parsec.app),(DOMAIN-SUFFIX,parsecgaming.com),(DOMAIN-SUFFIX,parsecusercontent.com),(PROCESS-NAME,parsecd.exe),(PROCESS-NAME,pservice.exe),(PROCESS-NAME,tv.parsec.client),(PROCESS-PATH-WILDCARD,*/Parsec.app/Contents/MacOS/parsecd),(PROCESS-PATH,/usr/bin/parsecd)))),Parsec 登录",
+    "AND,((NETWORK,TCP),(OR,((DOMAIN-SUFFIX,parsec.app),(DOMAIN-SUFFIX,parsecgaming.com),(DOMAIN-SUFFIX,parsecusercontent.com),(PROCESS-NAME,parsecd.exe),(PROCESS-NAME,pservice.exe),(PROCESS-NAME,tv.parsec.client),(PROCESS-PATH-WILDCARD,*/Parsec.app/Contents/MacOS/parsecd),(PROCESS-PATH,/usr/bin/parsecd)))),默认代理",
     "PROCESS-NAME,com.android.vending,Google Play",
     "PROCESS-NAME,com.google.android.apps.bard,Gemini",
     "PROCESS-NAME,com.google.android.youtube,YouTube",
@@ -377,7 +377,7 @@ const POLICY = {
     "RULE-SET,javdb,JAVDb",
     "RULE-SET,pikpak,PikPak",
     "DOMAIN-SUFFIX,dssedge.com,Disney+",
-    "RULE-SET,download,下载",
+    "RULE-SET,download,DIRECT",
     "RULE-SET,china-domain,DIRECT",
     "RULE-SET,overseas,默认代理",
     "RULE-SET,china-ip,DIRECT",
@@ -524,37 +524,6 @@ const POLICY = {
         "日本自动",
         "香港自动",
         "手动节点"
-      ]
-    },
-    {
-      "name": "UU远程",
-      "type": "select",
-      "proxies": [
-        "DIRECT",
-        "默认代理",
-        "美国自动",
-        "日本自动",
-        "香港自动",
-        "手动节点"
-      ]
-    },
-    {
-      "name": "Parsec 登录",
-      "type": "select",
-      "proxies": [
-        "默认代理",
-        "美国自动",
-        "日本自动",
-        "香港自动",
-        "手动节点"
-      ]
-    },
-    {
-      "name": "下载",
-      "type": "select",
-      "proxies": [
-        "DIRECT",
-        "默认代理"
       ]
     }
   ]
@@ -1032,7 +1001,7 @@ function main(config) {
       return { ...group, proxies: nodeNames };
     }
     if (group.name === "Google Play") {
-      return { ...group, proxies: [...group.proxies, ...nodeNames] };
+      return { ...group, proxies: [...group.proxies, ...countryLabels, ...nodeNames] };
     }
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };
