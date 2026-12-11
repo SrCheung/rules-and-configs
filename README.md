@@ -2,6 +2,8 @@
 
 这个仓库管理个人分流策略及 FlClash、OpenClash 和 Loon 配置。每家机场继续在客户端里单独维护订阅。
 
+在原有 Loon 配置里添加规则时，打开 [Loon 规则订阅页](configs/loon/subscriptions.md)，按顺序点选需要的规则和策略组。
+
 ## 规则集 URL
 
 下列地址与 [policy.json](rulesets/policy.json) 中的 `rule-providers` 一致。配置时填写对应的 URL、`behavior` 和 `format`。
@@ -35,7 +37,7 @@
 | Loon 远程配置 | [personal-routing.lcf](configs/loon/personal-routing.lcf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf> |
 | Loon 规则订阅片段 | [rule-subscriptions.conf](configs/loon/rule-subscriptions.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rule-subscriptions.conf> |
 
-客户端使用上表的 Raw 地址订阅。GitHub Actions 在原路径更新生成文件。
+FlClash、OpenClash 和 Loon 完整配置使用上表对应的 Raw 地址。Loon 单条规则订阅使用 [Loon 规则订阅页](configs/loon/subscriptions.md) 里的链接。GitHub Actions 在原路径更新生成文件。
 
 ## 目录
 

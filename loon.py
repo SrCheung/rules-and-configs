@@ -6,7 +6,7 @@ from ipaddress import ip_network
 from pathlib import Path
 import re
 import subprocess
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 
 DIRECTORY = Path(__file__).resolve().parent / "configs" / "loon"
@@ -33,6 +33,22 @@ INLINE_FEED_NAMES = {
     "Google": "google",
     "Google Play": "google-play",
     "Disney+": "disney-plus",
+}
+SUBSCRIPTION_LABELS = {
+    "lan-domain": "局域网域名",
+    "lan-ip-no-resolve": "局域网 IP",
+    "china-domain": "国内域名",
+    "china-ip": "国内 IP",
+    "overseas": "海外域名",
+    "download": "下载",
+    "inline-direct": "App Store、Windows Update",
+    "inline-reject": "Adobe、McNeel 拦截",
+    "inline-direct-2": "Autodesk 中国域名",
+    "inline-direct-3": "NVIDIA",
+    "inline-direct-4": "UU 远程、Parsec STUN",
+    "inline-default-proxy-2": "Parsec 登录",
+    "inline-google-play": "Google Play 下载补充",
+    "inline-disney-plus": "Disney+ 补充",
 }
 
 
@@ -183,12 +199,41 @@ def rule_subscriptions(local_rules, subscriptions):
         )
         lines.append(f"{RAW}rules/{name}.list,policy={target},tag={name},enabled=true")
 
+    all_subscriptions = [*lines, *subscriptions]
     artifacts[DIRECTORY / "rule-subscriptions.conf"] = (
         "# 将以下订阅行添加到现有 Loon 配置的 [Remote Rule] 段。\n"
         "# 按当前配置的策略组名称调整 policy。保留文件中的顺序。\n"
-        "[Remote Rule]\n" + "\n".join([*lines, *subscriptions]) + "\n"
+        "[Remote Rule]\n" + "\n".join(all_subscriptions) + "\n"
     )
+    artifacts[DIRECTORY / "subscriptions.md"] = subscription_catalog(all_subscriptions)
     return artifacts
+
+
+def subscription_catalog(subscriptions):
+    rows = [
+        "# Loon 规则订阅",
+        "",
+        "继续使用当前 Loon 配置和原来的节点订阅。首次添加时，按表中顺序逐条操作。",
+        "",
+        "1. 在 iPhone 上点对应行的「在 Loon 打开」。也可以复制「Raw」链接，在 Loon 的「配置 → 订阅规则」里添加。",
+        "2. 保存前选择表中的策略。如果当前配置使用其他组名，选用途相同的已有策略组。",
+        "3. Google Play 和 Disney+ 各有两条链接，同一服务的两条都选同一个组。已经添加过的链接可以跳过。",
+        "4. 以后更新已有规则时，刷新 Loon 的订阅规则即可。规则清单新增链接时，在这里补加对应条目。",
+        "",
+        "Gemini、YouTube 可以各自选地区组。Google Play 可用独立组选全局自动测速或所需地区。",
+        "若已有本地规则匹配相同流量，Loon 会优先执行本地规则。 [Loon 规则顺序](https://nsloon.app/docs/Rule/)",
+        "",
+        "| 顺序 | 规则 | 在 Loon 选择的策略 | 订阅链接 |",
+        "| --- | --- | --- | --- |",
+    ]
+    for index, subscription in enumerate(subscriptions, start=1):
+        url, config = subscription.split(",policy=", 1)
+        target = config.split(",tag=", 1)[0].replace("|", "\\|")
+        name = Path(urlsplit(url).path).stem.lower()
+        label = SUBSCRIPTION_LABELS.get(name, f"{target} 补充" if name.startswith("inline-") else target)
+        import_url = "https://www.nsloon.com/openloon/import?" + urlencode({"rules": url})
+        rows.append(f"| {index} | {label} | `{target}` | [在 Loon 打开]({import_url}) · [Raw]({url}) |")
+    return "\n".join(rows) + "\n"
 
 
 def speed_options(group):

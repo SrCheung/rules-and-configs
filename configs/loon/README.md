@@ -2,9 +2,9 @@
 
 ## 沿用现有配置和机场
 
-打开现有 Loon 配置，将片段中的订阅行追加到现有的 [Remote Rule] 段。配置里还没有这一段时，连同段标题一起加入。也可以在「配置 → 订阅规则」逐条添加所需的 Raw 链接。 [远程规则片段](https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rule-subscriptions.conf) · [Loon 规则订阅说明](https://nsloon.app/docs/Rule/sub_rule/)
+在手机上打开 [Loon 规则订阅页](subscriptions.md)，从上到下点击「在 Loon 打开」并选择对应策略。也可以复制各行 Raw 链接，在「配置 → 订阅规则」逐条添加。原来的机场继续在「节点订阅」里管理。 [Loon 导入说明](https://nsloon.app/docs/Scheme/) · [Loon 规则订阅说明](https://nsloon.app/docs/Rule/sub_rule/)
 
-保持片段中的规则顺序，将 policy 改为当前配置里的对应策略组名。使用 Google Play 独立策略时，把片段中两个 Google Play 条目都指向该组。已有的机场订阅继续在「节点订阅」维护，后续用 Loon 的规则资源更新入口刷新列表。新增策略或改变列表顺序时，重新对照一次最新片段。
+使用文本配置时，也可将 [远程规则片段](https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rule-subscriptions.conf) 的订阅行追加到现有的 `[Remote Rule]` 段，并按当前配置修改 `policy`。配置里还没有这一段时，连同段标题一起加入。两种添加方式选一种即可。
 
 ## 新建完整配置
 
