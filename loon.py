@@ -1,0 +1,204 @@
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from ipaddress import ip_network
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+
+DIRECTORY = Path(__file__).resolve().parent / "configs" / "loon"
+RAW = "https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/"
+META = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/"
+MATRIX = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/"
+REGION_PLACEHOLDERS = {"香港自动", "日本自动", "美国自动"}
+PROCESS_RULE = re.compile(r"(?:^|\()PROCESS-(?:NAME|PATH)(?:-WILDCARD|-REGEX)?,")
+ALNUM_REGEX = re.compile(r"\^\[a-zA-Z0-9\]\{(\d+)\}((?:\[a-zA-Z0-9\]\?)*)\\\.\(([^()]+)\)\$")
+RULE_TYPES = {
+    "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD",
+    "IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN",
+    "NETWORK", "SRC-PORT", "DST-PORT", "PROTOCOL", "DEST-PORT",
+    "AND", "OR", "NOT", "USER-AGENT", "URL-REGEX",
+}
+RULE_TRANSLATIONS = {"NETWORK": "PROTOCOL", "DST-PORT": "DEST-PORT"}
+RULE_KEY = re.compile(r"(^|\()([A-Z][A-Z0-9-]*),")
+NON_NODES = r"(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)"
+
+
+@dataclass(frozen=True)
+class Feed:
+    name: str
+    source: str
+    behavior: str
+    no_resolve: bool
+
+    @property
+    def path(self):
+        return DIRECTORY / "rules" / f"{self.name}.list"
+
+    @property
+    def header(self):
+        return f"# Source: {self.source}\n# Converted from MetaCubeX/meta-rules-dat. See LICENSE in this directory.\n"
+
+
+def validate_target(target, targets):
+    if target not in targets:
+        raise ValueError(f"未知的 Loon 分流目标：{target}")
+
+
+def translate_local(rule):
+    if PROCESS_RULE.search(rule):
+        return []
+    if rule.startswith("MATCH,"):
+        return ["FINAL," + rule.split(",", 1)[1]]
+    if rule.startswith("DOMAIN-REGEX,"):
+        expression, target = rule[len("DOMAIN-REGEX,"):].rsplit(",", 1)
+        match = ALNUM_REGEX.fullmatch(expression)
+        if not match:
+            raise ValueError(f"Loon 无法转换该 DOMAIN-REGEX：{rule}")
+        domains = [domain.replace(r"\.", ".") for domain in match[3].split("|")]
+        first, optional = int(match[1]), match[2].count("?")
+        return [
+            "DOMAIN-WILDCARD," + "[a-zA-Z0-9]" * length + f".{domain},{target}"
+            for domain in domains for length in range(first, first + optional + 1)
+        ]
+
+    def translate_key(match):
+        marker, kind = match.groups()
+        if kind not in RULE_TYPES:
+            raise ValueError(f"Loon 无法转换规则类型 {kind}：{rule}")
+        return f"{marker}{RULE_TRANSLATIONS.get(kind, kind)},"
+
+    return [RULE_KEY.sub(translate_key, rule)]
+
+
+def subscription_for(name, provider, options):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", name):
+        raise ValueError(f"Loon 规则集名称不可用：{name}")
+    url = provider["url"]
+    if options and (options != ["no-resolve"] or provider["behavior"] != "ipcidr"):
+        raise ValueError(f"Loon 规则集选项不可用：{name} {options}")
+    if provider["format"] == "mrs" and url.startswith(META) and urlsplit(url).path.endswith(".mrs"):
+        tag = name + "-no-resolve" if options else name
+        feed = Feed(tag, url[:-4] + ".list", provider["behavior"], bool(options))
+        return RAW + f"rules/{tag}.list", feed
+    if provider["format"] == "yaml" and url.startswith(MATRIX + "Clash/") and url.endswith(".yaml"):
+        return MATRIX + "Loon/" + url[len(MATRIX + "Clash/"):-5] + ".list", None
+    raise ValueError(f"Loon 规则集需要 MetaCubeX 文本清单或 blackmatrix7 Loon 清单：{url}")
+
+
+def render_loon(policy, regions):
+    groups = {group["name"]: group for group in policy["proxy-groups"]}
+    targets = set(groups) | {"DIRECT", "REJECT"}
+    local, subscriptions, feeds = [], [], {}
+    for rule in policy["rules"]:
+        if rule.startswith("RULE-SET,"):
+            _, name, target, *options = rule.split(",")
+            validate_target(target, targets)
+            url, feed = subscription_for(name, policy["rule-providers"][name], options)
+            subscriptions.append(f"{url},policy={target},tag={name}-{len(subscriptions) + 1},enabled=true")
+            if feed:
+                feeds[feed.name] = feed
+        else:
+            for item in translate_local(rule):
+                fields = item.split(",")
+                target = fields[-2] if fields[-1] == "no-resolve" else fields[-1]
+                validate_target(target, targets)
+                local.append(item)
+    if not local or not local[-1].startswith("FINAL,"):
+        raise ValueError("Loon 需要以 FINAL 作为最后一条本地规则")
+
+    filters = [f'有效节点 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
+    group_lines = []
+    for group in groups.values():
+        name = group["name"]
+        options = [
+            option for target in group.get("proxies", [])
+            for option in (regions if target in REGION_PLACEHOLDERS else [target])
+        ]
+        if name == "手动节点":
+            options = ["有效节点"]
+        elif name == "全局自动测速":
+            options = ["有效节点", *options]
+        elif name == "Google Play":
+            options.extend([*regions, "手动节点"])
+        options = list(dict.fromkeys(options))
+        if not options:
+            raise ValueError(f"Loon 策略组缺少可用选项：{name}")
+        group_lines.append(f"{name} = {group['type']}," + ",".join(options + speed_options(group)))
+    for index, (name, pattern) in enumerate(regions.items(), start=1):
+        filter_name = f"地区节点{index}"
+        filters.append(f'{filter_name} = NameRegex,机场订阅,FilterKey="(?i)^(?!.*{NON_NODES}).*{pattern.removeprefix("(?i)")}"')
+        group_lines.append(f"{name} = url-test,{filter_name}," + ",".join(speed_options(groups["全局自动测速"])))
+
+    sections = [
+        "# 由 policy.json 生成。建议使用 Loon 3.5.3（1008）或以上版本。",
+        "[General]\ndns-server = system",
+        "[Remote Proxy]\n# 在设备上替换占位链接并将 enabled 改为 true。\n"
+        "机场订阅 = https://example.invalid/replace-with-airport-subscription,enabled=false",
+        "[Remote Filter]\n" + "\n".join(filters),
+        "[Proxy Group]\n" + "\n".join(group_lines),
+        "[Rule]\n" + "\n".join(local),
+        "[Remote Rule]\n" + "\n".join(subscriptions),
+    ]
+    return "\n\n".join(sections) + "\n", list(feeds.values())
+
+
+def speed_options(group):
+    if group["type"] != "url-test":
+        return []
+    return [f"{key}={group[key]}" for key in ("url", "interval", "tolerance") if key in group]
+
+
+def convert_feed(feed, text):
+    result = []
+    for line in text.splitlines():
+        value = line.strip()
+        if not value or value.startswith("#"):
+            continue
+        if feed.behavior == "domain":
+            suffix = value.startswith("+.")
+            hostname = value.removeprefix("+.")
+            if not hostname or re.search(r"[,\s/]", hostname):
+                raise ValueError(f"Loon 规则集 {feed.name} 有无效域名：{value!r}")
+            kind = "DOMAIN-SUFFIX" if suffix else "DOMAIN"
+            if any(character in hostname for character in "*?["):
+                if suffix:
+                    raise ValueError(f"Loon 规则集 {feed.name} 含通配符后缀：{value!r}")
+                kind = "DOMAIN-WILDCARD"
+            result.append(f"{kind},{hostname}")
+        elif feed.behavior == "ipcidr":
+            network = ip_network(value)
+            kind = "IP-CIDR" if network.version == 4 else "IP-CIDR6"
+            option = ",no-resolve" if feed.no_resolve else ""
+            result.append(f"{kind},{network}{option}")
+        else:
+            raise ValueError(f"Loon 规则集 {feed.name} 类型不可用：{feed.behavior}")
+    if not result:
+        raise ValueError(f"Loon 规则集 {feed.name} 是空文件")
+    return feed.header + "\n".join(result) + "\n"
+
+
+def download_feed(feed):
+    command = [
+        "curl", "--fail", "--silent", "--show-error", "--location",
+        "--connect-timeout", "10", "--max-time", "25", "--retry", "2", "--retry-all-errors",
+        feed.source,
+    ]
+    result = subprocess.run(command, capture_output=True, timeout=85)
+    if result.returncode:
+        error = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"Loon 规则源下载失败：{feed.source}\n{error}")
+    return feed.path, convert_feed(feed, result.stdout.decode("utf-8-sig"))
+
+
+def download_feeds(feeds):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(pool.map(download_feed, feeds))
+
+
+def check_feeds(feeds):
+    for feed in feeds:
+        content = feed.path.read_text(encoding="utf-8")
+        if not content.startswith(feed.header) or not content[len(feed.header):].strip():
+            raise ValueError(f"Loon 规则集缺少对应的生成内容：{feed.path.name}")

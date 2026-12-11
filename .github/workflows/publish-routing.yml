@@ -8,8 +8,11 @@ on:
       - rulesets/policy.json
       - configs/flclash/dynamic-country.source.js
       - build.py
+      - loon.py
       - requirements.txt
       - .github/workflows/publish-routing.yml
+  schedule:
+    - cron: '26 22 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Generate and validate both files
+      - name: Generate and validate all three configs
         run: |
           python -m pip install -r requirements.txt
           python build.py
@@ -38,11 +41,11 @@ jobs:
           git diff --check
       - name: Publish changed files to main
         run: |
-          git add -- configs/flclash/dynamic-country.js configs/openclash/personal-routing.conf
+          git add -- configs/flclash/dynamic-country.js configs/openclash/personal-routing.conf configs/loon/personal-routing.lcf ':(glob)configs/loon/rules/*.list'
           if git diff --cached --quiet; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Regenerate FlClash and OpenClash routing configs'
+          git commit -m 'Regenerate FlClash, OpenClash, and Loon routing configs'
           git push origin HEAD:refs/heads/main

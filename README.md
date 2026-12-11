@@ -1,6 +1,6 @@
 # 规则集与软件配置
 
-这个仓库管理个人分流策略、FlClash 扩展脚本和 OpenClash 覆写模块。每家机场继续在客户端里单独维护订阅。
+这个仓库管理个人分流策略及 FlClash、OpenClash 和 Loon 配置。每家机场继续在客户端里单独维护订阅。
 
 ## 规则集 URL
 
@@ -32,6 +32,7 @@
 | 共用分流策略 JSON | [policy.json](rulesets/policy.json) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/rulesets/policy.json> |
 | FlClash 扩展脚本 | [dynamic-country.js](configs/flclash/dynamic-country.js) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js> |
 | OpenClash 覆写模块 | [personal-routing.conf](configs/openclash/personal-routing.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/openclash/personal-routing.conf> |
+| Loon 远程配置 | [personal-routing.lcf](configs/loon/personal-routing.lcf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf> |
 
 客户端使用上表的 Raw 地址订阅。GitHub Actions 在原路径更新生成文件。
 
@@ -39,15 +40,16 @@
 
 | 位置 | 用途 |
 | --- | --- |
-| [规则集与路由策略](rulesets/README.md) | 两个客户端共用的规则源、规则顺序和策略组选项 |
+| [规则集与路由策略](rulesets/README.md) | 三个客户端共用的规则源、规则顺序和策略组选项 |
 | [软件配置](configs/README.md) | 各客户端的交付文件和应用说明 |
 | [FlClash](configs/flclash/README.md) | 电脑端扩展脚本、节点过滤、国家自动测速 |
 | [OpenClash](configs/openclash/README.md) | 路由器端覆写模块 |
+| [Loon](configs/loon/README.md) | Loon 远程配置与机场订阅填写位置 |
 
 ## 更新和交接
 
 1. 编辑共用的 [policy.json](rulesets/policy.json) 并提交到 main。调整 FlClash 节点筛选或国家识别时编辑 [脚本源文件](configs/flclash/dynamic-country.source.js)。
-2. [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 生成并验证两份客户端文件，再提交到原路径。客户端从原有 Raw 链接同步。
+2. [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 生成并验证三份客户端配置，再提交到各自固定的 Raw 路径。工作流也每天检查 Loon 转换规则的上游数据，有变更才发布。
 3. 本地预览时，可在仓库根目录用 Python 生成并验证。
 
    ~~~sh

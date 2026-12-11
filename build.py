@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import yaml
+from loon import DIRECTORY as LOON, check_feeds, download_feeds, render_loon
 
 
 ROOT = Path(__file__).resolve().parent
@@ -50,6 +51,13 @@ OPENCLASH_REGIONS = {
 }
 
 
+def region_filters():
+    return {
+        name + "自动测速": f"(?i)(?:{alternatives}|(?:^|[^a-z])(?:{code})(?:[^a-z]|$))"
+        for name, (code, alternatives) in OPENCLASH_REGIONS.items()
+    }
+
+
 def render_flclash(policy):
     source = (FLCLASH / "dynamic-country.source.js").read_text(encoding="utf-8")
     if source.count(POLICY_MARKER) != 1:
@@ -67,10 +75,7 @@ def render_openclash(policy):
     auto_group = "全局自动测速"
     manual_group = "手动节点"
     auto = next(group for group in policy["proxy-groups"] if group["name"] == auto_group)
-    regions = {
-        name + "自动测速": f"(?i)(?:{alternatives}|(?:^|[^a-z])(?:{code})(?:[^a-z]|$))"
-        for name, (code, alternatives) in OPENCLASH_REGIONS.items()
-    }
+    regions = region_filters()
 
     groups = []
     for original in policy["proxy-groups"]:
@@ -134,13 +139,15 @@ def render_openclash(policy):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="从共用策略生成 FlClash 和 OpenClash 应用文件")
+    parser = argparse.ArgumentParser(description="从共用策略生成 FlClash、OpenClash 和 Loon 应用文件")
     parser.add_argument("--check", action="store_true", help="校验已生成的文件")
     args = parser.parse_args()
     policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+    loon_config, loon_feeds = render_loon(policy, region_filters())
     rendered = {
         FLCLASH / "dynamic-country.js": render_flclash(policy),
         OPENCLASH / "personal-routing.conf": render_openclash(policy),
+        LOON / "personal-routing.lcf": loon_config,
     }
     if args.check:
         stale = [
@@ -150,10 +157,13 @@ def main():
         ]
         if stale:
             raise SystemExit("请运行 python build.py 重新生成 " + "、".join(stale))
-        print("FlClash 和 OpenClash 应用文件均与共用策略一致")
+        check_feeds(loon_feeds)
+        print("FlClash、OpenClash 和 Loon 应用文件均与共用策略一致")
         return
 
+    rendered.update(download_feeds(loon_feeds))
     for path, content in rendered.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
         print(path.relative_to(ROOT).as_posix())
 
