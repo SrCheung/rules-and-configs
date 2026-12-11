@@ -56,6 +56,9 @@ PikPak = select,默认代理,香港自动测速,台湾自动测速,日本自动�
 DOMAIN-SUFFIX,apps.apple.com,DIRECT
 DOMAIN-SUFFIX,itunes.apple.com,DIRECT
 DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN-SUFFIX,apple.com,DIRECT
+DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+DOMAIN-SUFFIX,icloud.com,DIRECT
 DOMAIN-SUFFIX,windowsupdate.com,DIRECT
 DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT
 DOMAIN-SUFFIX,update.microsoft.com,DIRECT
