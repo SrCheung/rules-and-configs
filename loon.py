@@ -1,5 +1,7 @@
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from hashlib import sha256
 from ipaddress import ip_network
 from pathlib import Path
 import re
@@ -23,6 +25,15 @@ RULE_TYPES = {
 RULE_TRANSLATIONS = {"NETWORK": "PROTOCOL", "DST-PORT": "DEST-PORT"}
 RULE_KEY = re.compile(r"(^|\()([A-Z][A-Z0-9-]*),")
 NON_NODES = r"(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)"
+INLINE_FEED_NAMES = {
+    "DIRECT": "direct",
+    "REJECT": "reject",
+    "默认代理": "default-proxy",
+    "手动节点": "manual",
+    "Google": "google",
+    "Google Play": "google-play",
+    "Disney+": "disney-plus",
+}
 
 
 @dataclass(frozen=True)
@@ -141,7 +152,43 @@ def render_loon(policy, regions):
         "[Rule]\n" + "\n".join(local),
         "[Remote Rule]\n" + "\n".join(subscriptions),
     ]
-    return "\n\n".join(sections) + "\n", list(feeds.values())
+    return "\n\n".join(sections) + "\n", list(feeds.values()), rule_subscriptions(local, subscriptions)
+
+
+def rule_subscriptions(local_rules, subscriptions):
+    batches = []
+    for rule in local_rules:
+        if rule.startswith("FINAL,"):
+            continue
+        matcher, _, target = rule.rpartition(",")
+        if target == "no-resolve":
+            matcher, _, target = matcher.rpartition(",")
+            matcher += ",no-resolve"
+        if not batches or batches[-1][0] != target:
+            batches.append((target, []))
+        batches[-1][1].append(matcher)
+
+    artifacts, lines = {}, []
+    occurrences = Counter()
+    for target, entries in batches:
+        suffix = INLINE_FEED_NAMES.get(target)
+        if suffix is None:
+            suffix = sha256(target.encode("utf-8")).hexdigest()[:16]
+        occurrences[target] += 1
+        occurrence = occurrences[target]
+        name = "inline-" + suffix + (f"-{occurrence}" if occurrence > 1 else "")
+        artifacts[DIRECTORY / "rules" / f"{name}.list"] = (
+            "# 从 rulesets/policy.json 生成；订阅时选择对应的本地策略。\n"
+            + "\n".join(entries) + "\n"
+        )
+        lines.append(f"{RAW}rules/{name}.list,policy={target},tag={name},enabled=true")
+
+    artifacts[DIRECTORY / "rule-subscriptions.conf"] = (
+        "# 将以下订阅行添加到现有 Loon 配置的 [Remote Rule] 段。\n"
+        "# 按当前配置的策略组名称调整 policy。保留文件中的顺序。\n"
+        "[Remote Rule]\n" + "\n".join([*lines, *subscriptions]) + "\n"
+    )
+    return artifacts
 
 
 def speed_options(group):

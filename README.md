@@ -33,6 +33,7 @@
 | FlClash 扩展脚本 | [dynamic-country.js](configs/flclash/dynamic-country.js) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js> |
 | OpenClash 覆写模块 | [personal-routing.conf](configs/openclash/personal-routing.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/openclash/personal-routing.conf> |
 | Loon 远程配置 | [personal-routing.lcf](configs/loon/personal-routing.lcf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf> |
+| Loon 规则订阅片段 | [rule-subscriptions.conf](configs/loon/rule-subscriptions.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rule-subscriptions.conf> |
 
 客户端使用上表的 Raw 地址订阅。GitHub Actions 在原路径更新生成文件。
 

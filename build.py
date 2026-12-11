@@ -143,11 +143,12 @@ def main():
     parser.add_argument("--check", action="store_true", help="校验已生成的文件")
     args = parser.parse_args()
     policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-    loon_config, loon_feeds = render_loon(policy, region_filters())
+    loon_config, loon_feeds, loon_rules = render_loon(policy, region_filters())
     rendered = {
         FLCLASH / "dynamic-country.js": render_flclash(policy),
         OPENCLASH / "personal-routing.conf": render_openclash(policy),
         LOON / "personal-routing.lcf": loon_config,
+        **loon_rules,
     }
     if args.check:
         stale = [

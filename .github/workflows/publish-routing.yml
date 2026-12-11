@@ -41,7 +41,7 @@ jobs:
           git diff --check
       - name: Publish changed files to main
         run: |
-          git add -- configs/flclash/dynamic-country.js configs/openclash/personal-routing.conf configs/loon/personal-routing.lcf ':(glob)configs/loon/rules/*.list'
+          git add -- configs/flclash/dynamic-country.js configs/openclash/personal-routing.conf configs/loon/personal-routing.lcf configs/loon/rule-subscriptions.conf ':(glob)configs/loon/rules/*.list'
           if git diff --cached --quiet; then
             exit 0
           fi
