@@ -1,0 +1,121 @@
+# 由 policy.json 生成。建议使用 Loon 3.5.3（1008）或以上版本。
+
+[General]
+dns-server = system
+
+[Remote Proxy]
+# 在设备上替换占位链接并将 enabled 改为 true。
+机场订阅 = https://example.invalid/replace-with-airport-subscription,enabled=false
+
+[Remote Filter]
+有效节点 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).+"
+地区节点1 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:香港|Hong[ _-]*Kong|🇭🇰|(?:^|[^a-z])(?:HK)(?:[^a-z]|$))"
+地区节点2 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:台湾|臺灣|台灣|Taiwan|🇹🇼|(?:^|[^a-z])(?:TW)(?:[^a-z]|$))"
+地区节点3 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:日本|Japan|🇯🇵|(?:^|[^a-z])(?:JP)(?:[^a-z]|$))"
+地区节点4 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:新加坡|狮城|獅城|Singapore|🇸🇬|(?:^|[^a-z])(?:SG)(?:[^a-z]|$))"
+地区节点5 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:韩国|韓國|Korea|🇰🇷|(?:^|[^a-z])(?:KR)(?:[^a-z]|$))"
+地区节点6 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:马来西亚|馬來西亞|Malaysia|🇲🇾|(?:^|[^a-z])(?:MY)(?:[^a-z]|$))"
+地区节点7 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:美国|美國|United[ _-]*States|🇺🇸|(?:^|[^a-z])(?:US)(?:[^a-z]|$))"
+地区节点8 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:英国|英國|United[ _-]*Kingdom|🇬🇧|(?:^|[^a-z])(?:UK|GB)(?:[^a-z]|$))"
+地区节点9 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:德国|德國|Germany|🇩🇪|(?:^|[^a-z])(?:DE)(?:[^a-z]|$))"
+地区节点10 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:荷兰|荷蘭|Netherlands|🇳🇱|(?:^|[^a-z])(?:NL)(?:[^a-z]|$))"
+地区节点11 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:阿尔巴尼亚|阿爾巴尼亞|Albania|🇦🇱|(?:^|[^a-z])(?:AL)(?:[^a-z]|$))"
+地区节点12 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:加拿大|Canada|🇨🇦|(?:^|[^a-z])(?:CA)(?:[^a-z]|$))"
+地区节点13 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:澳大利亚|澳洲|Australia|🇦🇺|(?:^|[^a-z])(?:AU)(?:[^a-z]|$))"
+
+[Proxy Group]
+默认代理 = select,全局自动测速,手动节点,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速
+全局自动测速 = url-test,有效节点,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+手动节点 = select,有效节点
+OpenAI = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Gemini = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Google = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Google Play = select,全局自动测速,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Claude = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+GitHub = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+YouTube = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Netflix = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+Disney+ = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+JAVDb = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+PikPak = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
+香港自动测速 = url-test,地区节点1,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+台湾自动测速 = url-test,地区节点2,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+日本自动测速 = url-test,地区节点3,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+新加坡自动测速 = url-test,地区节点4,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+韩国自动测速 = url-test,地区节点5,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+马来西亚自动测速 = url-test,地区节点6,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+美国自动测速 = url-test,地区节点7,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+英国自动测速 = url-test,地区节点8,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+德国自动测速 = url-test,地区节点9,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+荷兰自动测速 = url-test,地区节点10,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+阿尔巴尼亚自动测速 = url-test,地区节点11,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+加拿大自动测速 = url-test,地区节点12,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+澳大利亚自动测速 = url-test,地区节点13,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+
+[Rule]
+DOMAIN-SUFFIX,apps.apple.com,DIRECT
+DOMAIN-SUFFIX,itunes.apple.com,DIRECT
+DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT
+DOMAIN-SUFFIX,update.microsoft.com,DIRECT
+DOMAIN-SUFFIX,do.dsp.mp.microsoft.com,DIRECT
+DOMAIN,emdl.ws.microsoft.com,DIRECT
+DOMAIN,tsfe.trafficshaping.dsp.mp.microsoft.com,DIRECT
+DOMAIN-SUFFIX,photo-api.adobe.io,REJECT
+DOMAIN-SUFFIX,ic.adobe.io,REJECT
+DOMAIN-SUFFIX,cc-api-data.adobe.io,REJECT
+DOMAIN-SUFFIX,prod.adobegenuine.com,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobe.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobe.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobe.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobestats.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobestats.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].adobestats.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].prod.cloud.adobe.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].prod.cloud.adobe.io,REJECT
+DOMAIN-WILDCARD,[a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9][a-zA-Z0-9].prod.cloud.adobe.io,REJECT
+DOMAIN-KEYWORD,adobe.com,REJECT
+DOMAIN-KEYWORD,adobestats.io,REJECT
+DOMAIN,api.mcneel.com,REJECT
+DOMAIN-SUFFIX,autodesk.com.cn,DIRECT
+DOMAIN-SUFFIX,adsk.com.cn,DIRECT
+DOMAIN-SUFFIX,autodesk.com,手动节点
+DOMAIN-SUFFIX,autodesk.net,手动节点
+DOMAIN-SUFFIX,autodesk.io,手动节点
+DOMAIN-KEYWORD,nvidia,DIRECT
+DOMAIN-KEYWORD,camel-hub,Google
+DOMAIN-KEYWORD,muse,默认代理
+DOMAIN-KEYWORD,meta,默认代理
+DOMAIN-SUFFIX,uuyc.163.com,DIRECT
+AND,((PROTOCOL,UDP),(OR,((DOMAIN,stun.parsec.app),(DOMAIN,stun6.parsec.app)))),DIRECT
+AND,((PROTOCOL,TCP),(OR,((DOMAIN-SUFFIX,parsec.app),(DOMAIN-SUFFIX,parsecgaming.com),(DOMAIN-SUFFIX,parsecusercontent.com)))),默认代理
+DOMAIN,android.apis.google.com,Google Play
+DOMAIN,android.clients.google.com,Google Play
+DOMAIN,services.googleapis.cn,Google Play
+DOMAIN,services.googleapis.com,Google Play
+DOMAIN,dl.google.com,Google Play
+DOMAIN,dl-ssl.google.com,Google Play
+DOMAIN-SUFFIX,gvt1.com,Google Play
+DOMAIN-SUFFIX,gvt2.com,Google Play
+DOMAIN-SUFFIX,gvt3.com,Google Play
+DOMAIN-SUFFIX,dssedge.com,Disney+
+FINAL,默认代理
+
+[Remote Rule]
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/lan-domain.list,policy=DIRECT,tag=lan-domain-1,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/lan-ip-no-resolve.list,policy=DIRECT,tag=lan-ip-2,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/google-play.list,policy=Google Play,tag=google-play-3,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/openai.list,policy=OpenAI,tag=openai-4,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/gemini.list,policy=Gemini,tag=gemini-5,enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Claude/Claude.list,policy=Claude,tag=claude-6,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/github.list,policy=GitHub,tag=github-7,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/youtube.list,policy=YouTube,tag=youtube-8,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/netflix.list,policy=Netflix,tag=netflix-9,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/disney.list,policy=Disney+,tag=disney-10,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/javdb.list,policy=JAVDb,tag=javdb-11,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/pikpak.list,policy=PikPak,tag=pikpak-12,enabled=true
+https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Download/Download.list,policy=DIRECT,tag=download-13,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/china-domain.list,policy=DIRECT,tag=china-domain-14,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/overseas.list,policy=默认代理,tag=overseas-15,enabled=true
+https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rules/china-ip.list,policy=DIRECT,tag=china-ip-16,enabled=true
