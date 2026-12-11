@@ -12,6 +12,6 @@
 
 1. 添加远程规则集时填写 URL、behavior、format、path 和 interval，并在 rules 中加上引用该名称的 RULE-SET 规则。
 2. 添加内联规则时，先核对其匹配范围和所引用的策略组。当前局域网直连排在开头，自定义分流在通用规则集前面，MATCH 收尾。[Mihomo 路由规则](https://wiki.metacubex.one/config/rules/)
-3. 在仓库根目录运行 **python build.py** 和 **python build.py --check**，再按 [FlClash](../configs/flclash/README.md) 或 [OpenClash](../configs/openclash/README.md) 的步骤应用。
+3. 提交到 main 后，GitHub Actions 生成并发布两份配置。本地预览可运行 **python build.py** 和 **python build.py --check**。
 
-OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部分规则集使用 `personal-` 前缀，局域网和国内域名规则集保留 `private_domain` 和 `cn_domain` 两个名称，供现有 DNS 分流配置引用。[构建脚本](../build.py)中的 `FLCLASH_ONLY_RULE_MATCHES` 列出仅供 FlClash 使用的匹配条件。生成 OpenClash 模块时会跳过这些规则。
+OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部分规则集使用 `personal-` 前缀，局域网和国内域名规则集保留 `private_domain` 和 `cn_domain` 两个名称，供现有 DNS 分流配置引用。生成 OpenClash 模块时会跳过客户端进程规则及 [构建脚本](../build.py) 中明确限定给 FlClash 的规则。域名匹配与进程匹配各写一条，方便路由器使用对应的域名策略。

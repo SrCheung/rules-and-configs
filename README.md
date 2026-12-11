@@ -1,6 +1,6 @@
 # 规则集与软件配置
 
-这个私有仓库管理个人分流策略、FlClash 扩展脚本和 OpenClash 覆写模块。每家机场继续在客户端里单独维护订阅。
+这个仓库管理个人分流策略、FlClash 扩展脚本和 OpenClash 覆写模块。每家机场继续在客户端里单独维护订阅。
 
 ## 规则集 URL
 
@@ -33,7 +33,7 @@
 | FlClash 扩展脚本 | [dynamic-country.js](configs/flclash/dynamic-country.js) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js> |
 | OpenClash 覆写模块 | [personal-routing.conf](configs/openclash/personal-routing.conf) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/openclash/personal-routing.conf> |
 
-本表的仓库文件需要 GitHub 访问权限。客户端长期远程同步时，使用设备可以授权下载文件的固定 HTTPS 地址。
+客户端使用上表的 Raw 地址订阅。GitHub Actions 在原路径更新生成文件。
 
 ## 目录
 
@@ -46,8 +46,9 @@
 
 ## 更新和交接
 
-1. 修改共用分流时编辑 [policy.json](rulesets/policy.json)。调整 FlClash 节点筛选或国家识别时编辑 [脚本源文件](configs/flclash/dynamic-country.source.js)。
-2. 在仓库根目录用 Python 安装构建依赖，生成两个客户端的应用文件并回读验证。
+1. 编辑共用的 [policy.json](rulesets/policy.json) 并提交到 main。调整 FlClash 节点筛选或国家识别时编辑 [脚本源文件](configs/flclash/dynamic-country.source.js)。
+2. [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 生成并验证两份客户端文件，再提交到原路径。客户端从原有 Raw 链接同步。
+3. 本地预览时，可在仓库根目录用 Python 生成并验证。
 
    ~~~sh
    python -m pip install -r requirements.txt
@@ -56,7 +57,6 @@
    node --check configs/flclash/dynamic-country.js
    ~~~
 
-3. 检查 Git 差异，提交策略源、对应的生成文件和有变动的使用说明。规则集 URL 有变化时，同步更新首页表格。提交信息记清改动原因和验证结果。
-4. 按对应客户端的 README 应用，验证规则命中和可用节点。回退时还原对应 Git 提交中的生成文件并重新应用。
+4. 按对应客户端的 README 应用，验证规则命中和可用节点。需要回退时，在 Git 上恢复相应的策略源，等待工作流生成。
 
 机场订阅链接、节点凭据和本机参数保存在各设备的客户端中。需要保存本机配置副本时，可以用 `*.local.*` 文件名使 Git 忽略它。

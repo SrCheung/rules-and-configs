@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -12,7 +13,6 @@ OPENCLASH = ROOT / "configs" / "openclash"
 POLICY_MARKER = "/* GENERATED_POLICY */ null"
 BUILTIN_TARGETS = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GLOBAL"}
 FLCLASH_ONLY_RULE_MATCHES = {
-    "AND,((PROCESS-NAME,cloudflared.exe),(NETWORK,TCP),(DST-PORT,7844))",
     "DOMAIN-KEYWORD,muse",
     "DOMAIN-KEYWORD,meta",
     "DOMAIN-KEYWORD,nvidia",
@@ -31,55 +31,68 @@ FLCLASH_ONLY_RULE_MATCHES = {
     "DOMAIN-SUFFIX,autodesk.com.cn",
     "DOMAIN-SUFFIX,adsk.com.cn",
 }
+PROCESS_MATCH = re.compile(r"(?:^|\()PROCESS-(?:NAME|PATH)(?:-WILDCARD|-REGEX)?,")
+REGION_PLACEHOLDERS = {"香港自动", "日本自动", "美国自动"}
+OPENCLASH_REGIONS = {
+    "香港": ("HK", "香港|Hong[ _-]*Kong|🇭🇰"),
+    "台湾": ("TW", "台湾|臺灣|台灣|Taiwan|🇹🇼"),
+    "日本": ("JP", "日本|Japan|🇯🇵"),
+    "新加坡": ("SG", "新加坡|狮城|獅城|Singapore|🇸🇬"),
+    "韩国": ("KR", "韩国|韓國|Korea|🇰🇷"),
+    "马来西亚": ("MY", "马来西亚|馬來西亞|Malaysia|🇲🇾"),
+    "美国": ("US", "美国|美國|United[ _-]*States|🇺🇸"),
+    "英国": ("UK|GB", "英国|英國|United[ _-]*Kingdom|🇬🇧"),
+    "德国": ("DE", "德国|德國|Germany|🇩🇪"),
+    "荷兰": ("NL", "荷兰|荷蘭|Netherlands|🇳🇱"),
+    "阿尔巴尼亚": ("AL", "阿尔巴尼亚|阿爾巴尼亞|Albania|🇦🇱"),
+    "加拿大": ("CA", "加拿大|Canada|🇨🇦"),
+    "澳大利亚": ("AU", "澳大利亚|澳洲|Australia|🇦🇺"),
+}
 
 
 def render_flclash(policy):
     source = (FLCLASH / "dynamic-country.source.js").read_text(encoding="utf-8")
     if source.count(POLICY_MARKER) != 1:
         raise ValueError("FlClash 源文件需要一个策略占位符")
-    override = json.loads((FLCLASH / "policy-overrides.json").read_text(encoding="utf-8"))
-    replacements = override["rule-replacements"]
-    groups_before = override["groups-before"]
-    omit_groups = set(override.get("omit-groups", []))
-    groups = policy["proxy-groups"]
-    if replacements.keys() - set(policy["rules"]):
-        raise ValueError("FlClash 规则覆写找不到对应的共用规则")
-    if (groups_before.keys() | omit_groups) - {group["name"] for group in groups}:
-        raise ValueError("FlClash 策略组覆写找不到对应的共用策略组")
-    flclash_policy = {
-        **policy,
-        "rules": [item for rule in policy["rules"] for item in replacements.get(rule, [rule])],
-        "proxy-groups": [
-            item for group in groups for item in [*groups_before.get(group["name"], []), group]
-            if item["name"] not in omit_groups
-        ],
-    }
-    return source.replace(POLICY_MARKER, json.dumps(flclash_policy, ensure_ascii=False, indent=2))
+    return source.replace(POLICY_MARKER, json.dumps(policy, ensure_ascii=False, indent=2))
 
 
 def render_openclash(policy):
-    group_names = {group["name"] for group in policy["proxy-groups"]}
     # Existing DNS nameserver policies reference these two rule-set names.
     dns_provider_names = {"lan-domain": "private_domain", "china-domain": "cn_domain"}
     provider_names = {
         name: dns_provider_names.get(name, "personal-" + name)
         for name in policy["rule-providers"]
     }
-    default_group = "默认代理"
-    basic_exits = ["全局自动测速", "手动节点"]
+    auto_group = "全局自动测速"
+    manual_group = "手动节点"
+    auto = next(group for group in policy["proxy-groups"] if group["name"] == auto_group)
+    regions = {
+        name + "自动测速": f"(?i)(?:{alternatives}|(?:^|[^a-z])(?:{code})(?:[^a-z]|$))"
+        for name, (code, alternatives) in OPENCLASH_REGIONS.items()
+    }
 
     groups = []
     for original in policy["proxy-groups"]:
         name = original["name"]
         group = original.copy()
-        if name in {"全局自动测速", "手动节点"}:
+        if name in {auto_group, manual_group}:
             group.pop("proxies", None)
             group["include-all"] = True
-        elif name == "默认代理":
-            group["proxies"] = basic_exits.copy()
-        elif name != "下载":
-            group["proxies"] = [default_group, *basic_exits]
+        elif "proxies" in group:
+            options = [
+                item for target in original["proxies"]
+                for item in (regions if target in REGION_PLACEHOLDERS else [target])
+            ]
+            if name == "Google Play":
+                options.extend([*regions, manual_group])
+            group["proxies"] = list(dict.fromkeys(options))
         groups.append(group)
+    for name, pattern in regions.items():
+        group = {**auto, "name": name, "include-all": True, "filter": pattern}
+        group.pop("proxies", None)
+        groups.append(group)
+    group_names = {group["name"] for group in groups}
 
     providers = {}
     for name, original in policy["rule-providers"].items():
@@ -99,7 +112,9 @@ def render_openclash(policy):
     rules = []
     for rule in policy["rules"]:
         expression, _, target = rule.rpartition(",")
-        if expression in FLCLASH_ONLY_RULE_MATCHES:
+        while target in {"no-resolve", "src"}:
+            expression, _, target = expression.rpartition(",")
+        if expression in FLCLASH_ONLY_RULE_MATCHES or PROCESS_MATCH.search(expression):
             continue
         if rule.startswith("RULE-SET,"):
             kind, provider, target, *options = rule.split(",")

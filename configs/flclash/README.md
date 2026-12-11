@@ -12,5 +12,5 @@
 
 - 分流规则编辑 [policy.json](../../rulesets/policy.json)。节点筛选和地区识别编辑 [dynamic-country.source.js](dynamic-country.source.js)，筛选例外集中在 NODE_FILTER 的 keepNames、excludeNames 和 airports 中，节点名称按完整名称匹配。
 - 在仓库根目录运行 **python build.py**，用 **python build.py --check** 和 **node --check configs/flclash/dynamic-country.js** 验证生成文件。然后用一份订阅预览，确认信息条目从手动及自动组移除，实际国家组选项仍然可用。
-- 远程使用时，在脚本列表用「通过URL导入」填一个可访问且直接返回 JS 的固定 HTTPS 地址。这个仓库为私有，长期远程同步可通过自己的授权下载地址提供文件。启用「资源 → 自动更新」按设定间隔拉取，也可以在远程脚本旁点「同步」。[FlClash 资源更新机制](https://github.com/concord-net/FlClash/blob/v0.9.5/lib/providers/actions/resources.dart)
+- 在脚本列表用「通过 URL 导入」添加仓库的 Raw JS 地址。启用「资源 → 自动更新」按设定间隔拉取，也可以在脚本旁点「同步」。[FlClash Raw 脚本](https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js) · [FlClash 资源更新机制](https://github.com/concord-net/FlClash/blob/v0.9.5/lib/providers/actions/resources.dart)
 - 出现问题时，用 Git 中上一个通过验证的 dynamic-country.js 更新原脚本条目，再打开当前配置的预览检查。
