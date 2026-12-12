@@ -337,14 +337,14 @@ const POLICY = {
     "DOMAIN,emdl.ws.microsoft.com,DIRECT",
     "DOMAIN,tsfe.trafficshaping.dsp.mp.microsoft.com,DIRECT",
     "AND,((PROCESS-NAME,cloudflared.exe),(NETWORK,TCP),(DST-PORT,7844)),DIRECT",
-    "DOMAIN-SUFFIX,photo-api.adobe.io,REJECT",
-    "DOMAIN-SUFFIX,ic.adobe.io,REJECT",
-    "DOMAIN-SUFFIX,cc-api-data.adobe.io,REJECT",
-    "DOMAIN-SUFFIX,prod.adobegenuine.com,REJECT",
-    "DOMAIN-REGEX,^[a-zA-Z0-9]{10}[a-zA-Z0-9]?[a-zA-Z0-9]?\\.(adobe\\.io|adobestats\\.io|prod\\.cloud\\.adobe\\.io)$,REJECT",
-    "DOMAIN-KEYWORD,adobe.com,REJECT",
-    "DOMAIN-KEYWORD,adobestats.io,REJECT",
-    "DOMAIN,api.mcneel.com,REJECT",
+    "DOMAIN-SUFFIX,photo-api.adobe.io,Rhino / Adobe 断联",
+    "DOMAIN-SUFFIX,ic.adobe.io,Rhino / Adobe 断联",
+    "DOMAIN-SUFFIX,cc-api-data.adobe.io,Rhino / Adobe 断联",
+    "DOMAIN-SUFFIX,prod.adobegenuine.com,Rhino / Adobe 断联",
+    "DOMAIN-REGEX,^[a-zA-Z0-9]{10}[a-zA-Z0-9]?[a-zA-Z0-9]?\\.(adobe\\.io|adobestats\\.io|prod\\.cloud\\.adobe\\.io)$,Rhino / Adobe 断联",
+    "DOMAIN-KEYWORD,adobe.com,Rhino / Adobe 断联",
+    "DOMAIN-KEYWORD,adobestats.io,Rhino / Adobe 断联",
+    "DOMAIN,api.mcneel.com,Rhino / Adobe 断联",
     "DOMAIN-SUFFIX,autodesk.com.cn,DIRECT",
     "DOMAIN-SUFFIX,adsk.com.cn,DIRECT",
     "DOMAIN-SUFFIX,autodesk.com,手动节点",
@@ -414,6 +414,14 @@ const POLICY = {
       "name": "手动节点",
       "type": "select",
       "empty-fallback": "REJECT"
+    },
+    {
+      "name": "Rhino / Adobe 断联",
+      "type": "select",
+      "proxies": [
+        "REJECT",
+        "PASS"
+      ]
     },
     {
       "name": "OpenAI",
