@@ -10,6 +10,7 @@ on:
       - build.py
       - loon.py
       - requirements.txt
+      - tests/test_routing.py
       - .github/workflows/publish-routing.yml
   schedule:
     - cron: '26 22 * * *'
@@ -35,6 +36,7 @@ jobs:
       - name: Generate and validate all three configs
         run: |
           python -m pip install -r requirements.txt
+          python -m unittest discover -s tests
           python build.py
           python build.py --check
           node --check configs/flclash/dynamic-country.js

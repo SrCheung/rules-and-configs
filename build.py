@@ -18,14 +18,6 @@ FLCLASH_ONLY_RULE_MATCHES = {
     "DOMAIN-KEYWORD,meta",
     "DOMAIN-KEYWORD,nvidia",
     "DOMAIN-KEYWORD,camel-hub",
-    "DOMAIN-SUFFIX,photo-api.adobe.io",
-    "DOMAIN-SUFFIX,ic.adobe.io",
-    "DOMAIN-SUFFIX,cc-api-data.adobe.io",
-    "DOMAIN-SUFFIX,prod.adobegenuine.com",
-    "DOMAIN-REGEX,^[a-zA-Z0-9]{10}[a-zA-Z0-9]?[a-zA-Z0-9]?\\.(adobe\\.io|adobestats\\.io|prod\\.cloud\\.adobe\\.io)$",
-    "DOMAIN-KEYWORD,adobe.com",
-    "DOMAIN-KEYWORD,adobestats.io",
-    "DOMAIN,api.mcneel.com",
     "DOMAIN-SUFFIX,autodesk.com",
     "DOMAIN-SUFFIX,autodesk.net",
     "DOMAIN-SUFFIX,autodesk.io",
@@ -62,7 +54,29 @@ def render_flclash(policy):
     source = (FLCLASH / "dynamic-country.source.js").read_text(encoding="utf-8")
     if source.count(POLICY_MARKER) != 1:
         raise ValueError("FlClash 源文件需要一个策略占位符")
-    return source.replace(POLICY_MARKER, json.dumps(policy, ensure_ascii=False, indent=2))
+    config = {key: value for key, value in policy.items() if key != "flclash-only-groups"}
+    return source.replace(POLICY_MARKER, json.dumps(config, ensure_ascii=False, indent=2))
+
+
+def split_rule(rule):
+    matcher, _, target = rule.rpartition(",")
+    while target in {"no-resolve", "src"}:
+        matcher, _, target = matcher.rpartition(",")
+    return matcher, target
+
+
+def shared_policy(policy):
+    excluded = set(policy.get("flclash-only-groups", []))
+    groups = policy["proxy-groups"]
+    missing = excluded - {group["name"] for group in groups}
+    if missing:
+        raise ValueError("未知的 FlClash 专用策略组：" + "、".join(sorted(missing)))
+    return {
+        **policy,
+        "proxy-groups": [group for group in groups if group["name"] not in excluded],
+        # Keep a gap for Loon so the names of surrounding subscription lists stay stable.
+        "rules": [None if split_rule(rule)[1] in excluded else rule for rule in policy["rules"]],
+    }
 
 
 def render_openclash(policy):
@@ -116,9 +130,9 @@ def render_openclash(policy):
 
     rules = []
     for rule in policy["rules"]:
-        expression, _, target = rule.rpartition(",")
-        while target in {"no-resolve", "src"}:
-            expression, _, target = expression.rpartition(",")
+        if rule is None:
+            continue
+        expression, target = split_rule(rule)
         if expression in FLCLASH_ONLY_RULE_MATCHES or PROCESS_MATCH.search(expression):
             continue
         if rule.startswith("RULE-SET,"):
@@ -143,10 +157,11 @@ def main():
     parser.add_argument("--check", action="store_true", help="校验已生成的文件")
     args = parser.parse_args()
     policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-    loon_config, loon_feeds, loon_rules = render_loon(policy, region_filters())
+    shared = shared_policy(policy)
+    loon_config, loon_feeds, loon_rules = render_loon(shared, region_filters())
     rendered = {
         FLCLASH / "dynamic-country.js": render_flclash(policy),
-        OPENCLASH / "personal-routing.conf": render_openclash(policy),
+        OPENCLASH / "personal-routing.conf": render_openclash(shared),
         LOON / "personal-routing.lcf": loon_config,
         **loon_rules,
     }

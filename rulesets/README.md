@@ -2,6 +2,8 @@
 
 [policy.json](policy.json) 是 FlClash、OpenClash 和 Loon 共用的分流策略源。rule-providers 定义上游、规则类型和下载间隔，rules 定义匹配顺序和出口，proxy-groups 定义策略组及其选项。
 
+在 `flclash-only-groups` 中登记的策略组及以这些组为出口的规则，只发布到 FlClash。当前用于 Rhino / Adobe 断联开关。
+
 ## 规则来源
 
 当前规则集来自 MetaCubeX 和 blackmatrix7。各规则集的地址、匹配行为和文件格式以[仓库首页的 URL 表](../README.md#规则集-url)为准。[MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat) · [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)

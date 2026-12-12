@@ -6,6 +6,10 @@
 
 使用文本配置时，也可将 [远程规则片段](https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/rule-subscriptions.conf) 的订阅行追加到现有的 `[Remote Rule]` 段，并按当前配置修改 `policy`。配置里还没有这一段时，连同段标题一起加入。两种添加方式选一种即可。
 
+## 更新旧版 Adobe、McNeel 拦截
+
+如果以前逐条添加过规则，在「订阅规则」中停用或刷新 `inline-reject`。使用完整配置时更新当前配置，确认本地规则中旧的 Adobe 和 `api.mcneel.com` 拦截已移除。原来的机场订阅继续使用。
+
 ## 新建完整配置
 
 使用 Loon 3.5.3（build 1008）或以上版本。App Store、Windows Update、UU 远程域名和下载规则走直连。Parsec 登录域名跟随「默认代理」，STUN 域名走直连。Google Play 等应用可以选择可用的地区测速组。 [配置 Raw 地址](https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf) · [Loon 导入说明](https://nsloon.app/docs/Scheme/)

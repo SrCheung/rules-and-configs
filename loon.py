@@ -27,7 +27,7 @@ RULE_KEY = re.compile(r"(^|\()([A-Z][A-Z0-9-]*),")
 NON_NODES = r"(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)"
 INLINE_FEED_NAMES = {
     "DIRECT": "direct",
-    "REJECT": "reject",
+    "REJECT": "shared-reject",
     "默认代理": "default-proxy",
     "手动节点": "manual",
     "Google": "google",
@@ -42,7 +42,6 @@ SUBSCRIPTION_LABELS = {
     "overseas": "海外域名",
     "download": "下载",
     "inline-direct": "App Store、Windows Update",
-    "inline-reject": "Adobe、McNeel 拦截",
     "inline-direct-2": "Autodesk 中国域名",
     "inline-direct-3": "NVIDIA",
     "inline-direct-4": "UU 远程、Parsec STUN",
@@ -119,6 +118,9 @@ def render_loon(policy, regions):
     targets = set(groups) | {"DIRECT", "REJECT"}
     local, subscriptions, feeds = [], [], {}
     for rule in policy["rules"]:
+        if rule is None:
+            local.append(None)
+            continue
         if rule.startswith("RULE-SET,"):
             _, name, target, *options = rule.split(",")
             validate_target(target, targets)
@@ -132,7 +134,7 @@ def render_loon(policy, regions):
                 target = fields[-2] if fields[-1] == "no-resolve" else fields[-1]
                 validate_target(target, targets)
                 local.append(item)
-    if not local or not local[-1].startswith("FINAL,"):
+    if not local or not local[-1] or not local[-1].startswith("FINAL,"):
         raise ValueError("Loon 需要以 FINAL 作为最后一条本地规则")
 
     filters = [f'有效节点 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
@@ -165,7 +167,7 @@ def render_loon(policy, regions):
         "机场订阅 = https://example.invalid/replace-with-airport-subscription,enabled=false",
         "[Remote Filter]\n" + "\n".join(filters),
         "[Proxy Group]\n" + "\n".join(group_lines),
-        "[Rule]\n" + "\n".join(local),
+        "[Rule]\n" + "\n".join(rule for rule in local if rule is not None),
         "[Remote Rule]\n" + "\n".join(subscriptions),
     ]
     return "\n\n".join(sections) + "\n", list(feeds.values()), rule_subscriptions(local, subscriptions)
@@ -173,18 +175,29 @@ def render_loon(policy, regions):
 
 def rule_subscriptions(local_rules, subscriptions):
     batches = []
+    start_batch = True
     for rule in local_rules:
+        if rule is None:
+            start_batch = True
+            continue
         if rule.startswith("FINAL,"):
             continue
         matcher, _, target = rule.rpartition(",")
         if target == "no-resolve":
             matcher, _, target = matcher.rpartition(",")
             matcher += ",no-resolve"
-        if not batches or batches[-1][0] != target:
+        if start_batch or batches[-1][0] != target:
             batches.append((target, []))
+            start_batch = False
         batches[-1][1].append(matcher)
 
-    artifacts, lines = {}, []
+    artifacts = {
+        DIRECTORY / "rules" / "inline-reject.list": (
+            "# 此订阅已停用；保留旧地址供客户端刷新缓存。\n"
+            "DOMAIN,retired-inline-reject.invalid\n"
+        ),
+    }
+    lines = []
     occurrences = Counter()
     for target, entries in batches:
         suffix = INLINE_FEED_NAMES.get(target)
@@ -220,6 +233,7 @@ def subscription_catalog(subscriptions):
         "3. Google Play 和 Disney+ 各有两条链接，同一服务的两条都选同一个组。已经添加过的链接可以跳过。",
         "4. 以后更新已有规则时，刷新 Loon 的订阅规则即可。规则清单新增链接时，在这里补加对应条目。",
         "",
+        "旧版订阅若已添加 `inline-reject`，请停用或刷新该条目。",
         "Gemini、YouTube 可以各自选地区组。Google Play 可用独立组选全局自动测速或所需地区。",
         "若已有本地规则匹配相同流量，Loon 会优先执行本地规则。 [Loon 规则顺序](https://nsloon.app/docs/Rule/)",
         "",
