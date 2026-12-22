@@ -2,6 +2,12 @@
 
 本仓库使用同一份规则生成 FlClash、OpenClash 和 Loon 配置。更新规则前，先读[规则维护说明](rulesets/README.md)和[仓库更新流程](README.md#更新和交接)。
 
+## 默认发布流程
+
+用户要求实际增删或修改分流规则、策略组、节点筛选或地区识别时，默认授权完成测试、直接推送到 `SrCheung/rules-and-configs` 的 `main` 并验证发布，无需再次询问是否推送。仅咨询、评审或要求先出方案时不发布。用户指定只改本地、暂缓发布、其他分支或 PR 时按当次要求执行。
+
+先读[发布指南](PUBLISH.md)，核对远端和工作区。以最新 `origin/main` 为基础，在干净的 main 上执行 `git pull --ff-only origin main`。有未提交改动或分支分叉时保留现场，必要时另建干净工作区。不要用旧导出文件覆盖远端新规则。
+
 ## 修改规则
 
 - 在 [rulesets/policy.json](rulesets/policy.json) 修改 `rules`（匹配顺序和出口）、`rule-providers`（远程规则集）或 `proxy-groups`（策略组）。FlClash 的节点过滤和地区识别在 [dynamic-country.source.js](configs/flclash/dynamic-country.source.js) 修改。
@@ -15,6 +21,7 @@
 
 ```sh
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests
 python build.py
 python build.py --check
 node --check configs/flclash/dynamic-country.js
@@ -25,5 +32,8 @@ git diff --check
 
 ## 发布和核对
 
-- 按用户指定的分支或 PR 方式提交规则源改动。进入 `main` 后，由 [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 构建并发布三端生成文件。
-- 确认这次提交对应的工作流成功，并从远端回读受影响的生成文件或 Raw 链接。交付时说明改了什么、验证结果以及当前发布状态。
+1. 本地检查通过后，仅暂存本次相关源文件、测试和文档。上游地址变动时同步更新首页 URL 表。检查 `git diff --cached` 和 `git diff --cached --check`，排除凭据、无关改动和本地预览产物。提交并执行 `git push origin main`，记录源提交 SHA。远端有新提交时，整合后重新验证，禁止强推。
+2. 按源提交 SHA 跟踪 [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 至结束。若没有触发，检查[触发路径](.github/workflows/publish-routing.yml)，需要生成时在 main 手动运行。失败时查看日志并修复重试。若被后续运行取代，确认新运行包含本次改动且成功。
+3. 回读远端 main，核对源提交和生成结果。产物未变化时工作流可能跳过自动提交，需确认符合预期。逐一下载受影响客户端正在使用的[固定 Raw 地址](README.md#仓库文件地址)，包括有变化的 [Loon 订阅列表](configs/loon/subscriptions.md)。与已发布版本逐字节或按哈希比对，并检查规则增删、顺序与出口。仅 HTTP 200 不足以确认更新。
+4. 原地址仍显示旧内容时，核对分支与路径，等待缓存刷新并用原链接重试。无法完成时明确报告阻塞点、已完成步骤和未验证项。回退时恢复相应源改动并按同一流程重新发布。
+5. 交付时列出改动、源提交和工作流链接、各受影响客户端的 Raw 核验结果。区分 GitHub 发布、原链接可用和设备已应用这三个状态。只有实际检查设备后才能确认客户端已生效。
