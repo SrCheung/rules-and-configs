@@ -4,6 +4,8 @@
 
 在原有 Loon 配置里添加规则时，打开 [Loon 规则订阅页](configs/loon/subscriptions.md)，按顺序点选需要的规则和策略组。
 
+[如何推送规则并让客户端沿用原链接更新](PUBLISH.md) · [复制客户端 Raw 地址](#仓库文件地址)
+
 ## 规则集 URL
 
 下列地址与 [policy.json](rulesets/policy.json) 中的 `rule-providers` 一致。配置时填写对应的 URL、`behavior` 和 `format`。
@@ -50,6 +52,8 @@ FlClash、OpenClash 和 Loon 完整配置使用上表对应的 Raw 地址。Loon
 | [Loon](configs/loon/README.md) | Loon 远程配置与机场订阅填写位置 |
 
 ## 更新和交接
+
+首次发布、命令行推送、验证和回退见[发布指南](PUBLISH.md)。
 
 1. 编辑共用的 [policy.json](rulesets/policy.json) 并提交到 main。调整 FlClash 节点筛选或国家识别时编辑 [脚本源文件](configs/flclash/dynamic-country.source.js)。
 2. [GitHub Actions](https://github.com/SrCheung/rules-and-configs/actions/workflows/publish-routing.yml) 生成并验证三份客户端配置，再提交到各自固定的 Raw 路径。工作流也每天检查 Loon 转换规则的上游数据，有变更才发布。
