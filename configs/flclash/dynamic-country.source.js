@@ -628,12 +628,12 @@ function main(config) {
 
   const countryLabels = [...membersByLabel.keys()].sort();
   const playRegions = countryLabels.map((label) => ({
-    name: "Play · " + label.replace(/自动测速$/, ""),
+    name: label.replace(/自动测速$/, ""),
     autoLabel: label,
     members: membersByLabel.get(label),
   }));
   if (unclassified.length) {
-    playRegions.push({ name: "Play · 未识别地区", members: unclassified });
+    playRegions.push({ name: "未识别地区", members: unclassified });
   }
   const ownGroups = POLICY["proxy-groups"];
   const reservedNames = new Set([
