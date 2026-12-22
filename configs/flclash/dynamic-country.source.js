@@ -613,9 +613,13 @@ function main(config) {
 
   const identifyRegion = createRegionMatcher();
   const membersByLabel = new Map();
+  const unclassified = [];
   for (const node of selectable) {
     const code = identifyRegion(node.name);
-    if (!code) continue;
+    if (!code) {
+      unclassified.push(node.name);
+      continue;
+    }
     const label = REGIONS[code][0] + "自动测速";
     const members = membersByLabel.get(label) || [];
     members.push(node.name);
@@ -623,11 +627,20 @@ function main(config) {
   }
 
   const countryLabels = [...membersByLabel.keys()].sort();
+  const playRegions = countryLabels.map((label) => ({
+    name: "Play · " + label.replace(/自动测速$/, ""),
+    autoLabel: label,
+    members: membersByLabel.get(label),
+  }));
+  if (unclassified.length) {
+    playRegions.push({ name: "Play · 未识别地区", members: unclassified });
+  }
   const ownGroups = POLICY["proxy-groups"];
   const reservedNames = new Set([
     ...BUILTIN_OUTBOUNDS,
     ...ownGroups.map((group) => group.name),
     ...countryLabels,
+    ...playRegions.map((region) => region.name),
   ]);
   const { proxies, renamed } = prepareNodes(effective, reservedNames);
   const nodeNames = selectable.map((node) => renamed.get(node.name) || node.name);
@@ -635,6 +648,11 @@ function main(config) {
   const countryGroups = countryLabels.map((label) => ({
     ...auto, name: label, proxies: membersByLabel.get(label).map((name) => renamed.get(name) || name),
   }));
+  const playGroups = playRegions.map(({ name, autoLabel, members }) => {
+    const options = members.map((member) => renamed.get(member) || member);
+    if (autoLabel) options.unshift(autoLabel);
+    return { name, type: "select", proxies: options };
+  });
 
   const groups = ownGroups.map((group) => {
     if (group.name === "默认代理") {
@@ -647,10 +665,10 @@ function main(config) {
       return { ...group, proxies: nodeNames };
     }
     if (group.name === "Google Play") {
-      return { ...group, proxies: [...group.proxies, ...countryLabels, ...nodeNames] };
+      return { ...group, proxies: [...group.proxies, ...playGroups.map((item) => item.name)] };
     }
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };
   });
-  return { ...POLICY, proxies, "proxy-groups": [...groups, ...countryGroups] };
+  return { ...POLICY, proxies, "proxy-groups": [...groups, ...countryGroups, ...playGroups] };
 }
