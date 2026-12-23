@@ -1,6 +1,7 @@
 import argparse
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -79,6 +80,118 @@ def shared_policy(policy):
     }
 
 
+def openclash_lookup():
+    """Read the literal tables from FlClash without executing subscription code."""
+    source = (FLCLASH / "dynamic-country.source.js").read_text(encoding="utf-8")
+
+    def table(key):
+        raw = source.split("const " + key + " = ", 1)[1].split(";\n", 1)[0]
+        raw = re.sub(r'(\s)([A-Z]{2,3}): ', r'\1"\2": ', raw)
+        return json.loads(re.sub(r",\s*([}\]])", r"\1", raw))
+
+    regions = table("REGIONS")
+    aliases = table("REGION_ALIASES")
+    names, flags = {}, {}
+    for code, labels in regions.items():
+        flags["".join(chr(0x1F1E6 + ord(c) - 65) for c in code)] = labels[0]
+        for alias in labels + aliases.get(code, []):
+            key = unicodedata.normalize("NFKC", alias).lower()
+            if names.setdefault(key, labels[0]) != labels[0]:
+                names[key] = None
+
+    def alternatives(items):
+        return "|".join(re.sub(r"([\\.*+?^$(){}|\[\]])", r"\\\1", item)
+                        for item in sorted(items, key=len, reverse=True))
+
+    han = [key for key in names if re.search(r"[\u3400-\u9fff]", key)]
+    latin = [key for key in names if key not in han]
+    titles = alternatives(table("NOTICE_TITLES"))
+    notice = (
+        r"(?i)^[\s★☆|·•!！:：=_~📢📣🔔📅⏳💡📊🚀️-]*(?:(?:【[^】]{1,32}】|\[[^\]]{1,32}\])\s*){0,2}"
+        r"(?:(?:" + titles + r")(?:$|[\s\d:=：|,，。!！?/【(_-]|https?://)|https?://|www\.|t\.me/"
+        r"|(?:流量|剩余|剩餘|已用|用量|到期|重置|expire|reset)\s*[:：=]\s*\d"
+        r"|\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?$|\d+([.,]\d+)*\s*[kmgt]i?b\s*(/|$)|[-=─━]{3,}$)"
+    )
+    return {
+        "flags": flags, "names": names, "han": alternatives(han), "latin": alternatives(latin),
+        "codes": {key: regions[code][0] for key, code in table("REGION_CODES").items()},
+        "numbered": {code: labels[0] for code, labels in regions.items() if code != "AI"},
+    }, notice
+
+
+def openclash_command():
+    # OpenClash applies YAML before ruby_edit. Keep one expression so failures
+    # leave the complete static provider-compatible groups in place.
+    script = r"""
+    Value["proxy-groups"].then { |groups|
+      data = Value.delete("x-personal-routing");
+      next groups unless (Value["proxy-providers"] || {}).empty?;
+      nodes = (Value["proxies"] || []).map { |p| p["name"] }.compact.uniq;
+      auto = groups.find { |g| g["name"] == "全局自动测速" };
+      notice = /#{auto["exclude-filter"]}/;
+      nodes = nodes.reject { |n| n.strip.match?(notice) && !n.match?(/^(官网|官網|官方入口)\s+(专线|專線|线路|線路)/) };
+      han = /#{data["han"]}/;
+      latin = /(?<![a-z0-9])(?:#{data["latin"]})(?![a-z])/;
+      bins = nodes.group_by { |n|
+        hits = [];
+        n.gsub(/[🇦-🇿]{2}/) { |flag| hits << data["flags"][flag] };
+        hits.compact!;
+        if hits.empty? then
+          lower = n.downcase;
+          lower.gsub(han) { |key| hits << data["names"][key] };
+          lower.gsub(latin) { |key| hits << data["names"][key] };
+        end;
+        if hits.empty? then
+          n.gsub(/(?<![a-zA-Z0-9])[a-zA-Z]{2,3}(?:[-_ ]?\d+)?(?![a-zA-Z0-9])/) { |word|
+            code = word[/[a-zA-Z]+/].upcase;
+            num = word[/\d+/];
+            if (num || word == code) && !(code == "CN" && num == "2") then
+              hits << (data["codes"][code] || (num && data["numbered"][code]));
+            end;
+          };
+          hits.compact!;
+        end;
+        hits.uniq.size == 1 ? hits.first : nil
+      };
+      base = groups.reject { |g| data["fallback"].include?(g["name"]) };
+      used = base.map { |g| g["name"] } + nodes;
+      unique = lambda { |key|
+        label = key;
+        used.each { |item| break unless used.include?(label); label = label + "组" };
+        used << label;
+        label
+      };
+      speeds = [];
+      play = [];
+      explicit = lambda { |g, members| g.reject { |k,v| ["include-all","filter","exclude-filter"].include?(k) }.merge("proxies" => members) };
+      (bins.keys.compact.sort + [nil]).each { |key|
+        if bins.key?(key) then
+          options = bins[key].dup;
+          if key then
+            label = unique.call(key + "自动测速");
+            speeds << explicit.call(auto, options.dup).merge("name" => label);
+            options.unshift(label);
+          end;
+          play << {"name" => unique.call(key || "未识别地区"), "type" => "select", "proxies" => options};
+        end;
+      };
+      labels = speeds.map { |g| g["name"] };
+      base.map { |g|
+        case g["name"]
+        when "全局自动测速", "手动节点" then explicit.call(g, nodes.empty? ? ["REJECT"] : nodes.dup)
+        when "默认代理" then g.merge("proxies" => ["全局自动测速"] + labels + ["手动节点"])
+        when "Google Play" then g.merge("proxies" => (g["proxies"] - data["fallback"] - ["手动节点"]) + play.map { |p| p["name"] })
+        else g.merge("proxies" => g["proxies"].flat_map { |p| data["fallback"].include?(p) ? labels : [p] }.uniq)
+        end
+      } + speeds + play
+    }
+    """
+    code = " ".join(line.strip() for line in script.strip().splitlines())
+    if "'" in code:
+        raise ValueError("OpenClash 的单引号参数中不能包含单引号")
+    return f"""ruby_edit "$CONFIG_FILE" '["proxy-groups"]' '{code}'"""
+
+
 def render_openclash(policy):
     # Existing DNS nameserver policies reference these two rule-set names.
     dns_provider_names = {"lan-domain": "private_domain", "china-domain": "cn_domain"}
@@ -90,6 +203,7 @@ def render_openclash(policy):
     manual_group = "手动节点"
     auto = next(group for group in policy["proxy-groups"] if group["name"] == auto_group)
     regions = region_filters()
+    lookup, notice = openclash_lookup()
 
     groups = []
     for original in policy["proxy-groups"]:
@@ -111,6 +225,9 @@ def render_openclash(policy):
         group = {**auto, "name": name, "include-all": True, "filter": pattern}
         group.pop("proxies", None)
         groups.append(group)
+    for group in groups:
+        if group.get("include-all"):
+            group["exclude-filter"] = notice
     group_names = {group["name"] for group in groups}
 
     providers = {}
@@ -143,12 +260,16 @@ def render_openclash(policy):
             validate_target(target)
             rules.append(rule)
 
-    header = """# OpenClash 本地覆写模块
+    header = """# OpenClash 远程覆写模块
 # 在匹配配置文件中选用现有的机场配置，节点由该配置提供。
 # 本模块以自用策略组、规则集和分流规则完整替换配置中的对应字段。
-[YAML]
+[General]
+RESTART=true
+[Overwrite]
 """
-    overlay = {"proxy-groups!": groups, "rule-providers!": providers, "rules!": rules}
+    header += openclash_command() + "\n[YAML]\n"
+    lookup["fallback"] = list(regions)
+    overlay = {"x-personal-routing!": lookup, "proxy-groups!": groups, "rule-providers!": providers, "rules!": rules}
     return header + yaml.safe_dump(overlay, allow_unicode=True, sort_keys=False, width=200)
 
 

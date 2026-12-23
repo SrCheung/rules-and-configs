@@ -1,4 +1,5 @@
 import json
+import subprocess
 import unittest
 
 import yaml
@@ -51,6 +52,60 @@ class SoftwareDisconnectTest(unittest.TestCase):
         }.items():
             self.assertIn(filename, manifest)
             self.assertIn(example, artifacts[DIRECTORY / "rules" / filename])
+
+
+class OpenClashRoutingTest(unittest.TestCase):
+    def setUp(self):
+        policy = shared_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
+        header, body = render_openclash(policy).split("[YAML]\n")
+        self.assertIn("[General]\nRESTART=true\n", header)
+        command = header.split("[Overwrite]\n")[1].strip()
+        prefix = """ruby_edit "$CONFIG_FILE" '["proxy-groups"]' '"""
+        self.assertTrue(command.startswith(prefix) and command.endswith("'"))
+        self.expression = command[len(prefix):-1]
+        self.assertNotIn("'", self.expression)
+        self.overlay = {k.removesuffix("!"): v for k, v in yaml.safe_load(body).items()}
+
+    def apply_groups(self, names, providers=None):
+        value = {**self.overlay, "proxies": [{"name": n} for n in names],
+                 "proxy-providers": providers or {}}
+        program = ('require "json"; Value = JSON.parse(STDIN.read); '
+                   'groups = ' + self.expression + '; puts JSON.generate(groups)')
+        output = subprocess.run(
+            ["ruby", "-EUTF-8", "-e", program], input=json.dumps(value),
+            capture_output=True, text=True, check=True)
+        groups = json.loads(output.stdout)
+        indexed = {g["name"]: g for g in groups}
+        self.assertEqual(len(indexed), len(groups))
+        return indexed
+
+    def test_direct_nodes(self):
+        names = ["东京 01", "HKG-1", "🇺🇸 Tokyo", "巴黎", "法兰西 FR02", "未知", "HK US", "CN2"]
+        groups = self.apply_groups(names + ["官网: example.org", "剩余流量：8GB", "套餐到期: 明天"])
+        self.assertEqual(groups["手动节点"]["proxies"], names)
+        self.assertEqual(groups["全局自动测速"]["proxies"], names)
+        self.assertEqual(groups["美国自动测速"]["proxies"], ["🇺🇸 Tokyo"])
+        self.assertEqual(groups["香港"]["proxies"], ["香港自动测速", "HKG-1"])
+        self.assertIn("法国自动测速", groups["OpenAI"]["proxies"])
+        self.assertNotIn("台湾自动测速", groups)
+        self.assertIn("日本", groups["Google Play"]["proxies"])
+        self.assertEqual(groups["未识别地区"]["proxies"], ["未知", "HK US", "CN2"])
+        for group in groups.values():
+            self.assertNotIn("include-all", group)
+            self.assertTrue(group["proxies"])
+
+    def test_provider_and_mixed_subscriptions(self):
+        for names in ([], ["HK-1"]):
+            groups = self.apply_groups(names, {"airport": {"type": "http"}})
+            self.assertTrue(groups["手动节点"]["include-all"])
+            self.assertIn("剩余流量", groups["香港自动测速"]["exclude-filter"])
+            self.assertIn("日本自动测速", groups["默认代理"]["proxies"])
+
+    def test_empty_and_colliding_region_names(self):
+        self.assertEqual(self.apply_groups(["剩余流量: 0GB"])["手动节点"]["proxies"], ["REJECT"])
+        groups = self.apply_groups(["香港", "香港自动测速"])
+        self.assertNotIn("香港", groups)
+        self.assertIn("香港自动测速组", groups["默认代理"]["proxies"])
 
 
 if __name__ == "__main__":

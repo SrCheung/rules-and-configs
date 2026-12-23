@@ -1,6 +1,6 @@
 # OpenClash
 
-[personal-routing.conf](personal-routing.conf) 是含 [YAML] 段的覆写模块，以 OpenClash v0.48.002 的模块格式制作。它完整替换运行配置中的策略组、规则集和分流规则。每份基础配置通过自身的节点或 `proxy-providers` 提供代理，并可独立维护 DNS 等设置。[OpenClash 覆写模块格式](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/16-overwrite-module-format.md)
+[personal-routing.conf](personal-routing.conf) 是含 `[General]`、`[Overwrite]` 和 `[YAML]` 的远程覆写模块，以 OpenClash v0.48.002 的模块格式制作。它完整替换运行配置中的策略组、规则集和分流规则。每份基础配置通过自身的节点或 `proxy-providers` 提供代理，并可独立维护 DNS 等设置。[OpenClash 覆写模块格式](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/16-overwrite-module-format.md)
 
 模块为现有 DNS 分流提供 `private_domain` 和 `cn_domain`，并为 OpenClash 的大陆绕过保留 `oc-cn-domain`。三者均取用公开规则集。
 
@@ -10,12 +10,19 @@
 2. 打开该模块设置，在「匹配配置文件」里选实际使用的配置。要让多家机场共用这套规则，选择「所有配置文件」。启用模块并重启 OpenClash。
 3. 在运行配置或面板确认加载共用的策略组名称与规则集，并检查「手动节点」能读取当前配置的节点。再从连接记录验证国内直连、海外默认代理以及一条应用分流。
 
-Google Play 默认全局自动测速，也可选择国家或地区组以及「手动节点」。地区组按当前机场的节点名称筛选。选择没有匹配节点的地区会拒绝该组的连接。
+## 节点与分组
+
+- 机场直接提供 `proxies` 时，每次启动按节点名称生成实际存在的地区测速组。默认代理可选全局测速、地区测速或手动节点。Google Play 默认全局测速，也可以先选地区，再选该地区的测速组或具体节点。无法确定地区的线路仍可手选，并归入 Google Play 的「未识别地区」。
+- 节点筛选只影响策略组选项，保留原节点和中转依赖。常见流量、到期、官网公告会被过滤。筛完为空时手动和全局组使用 REJECT，请检查节点名称。分组与 FlClash 共用地区表、别名、简称及公告标题，路由器不执行 JS 的机场例外、端点校验和全部名称规范化逻辑。
+- 只要存在非空 `proxy-providers`（包括混合订阅），覆写阶段可能看不到全部节点。此时沿用 include-all 和固定地区筛选，Google Play 可选固定测速组或手动节点。空地区可能拒绝连接。若 Ruby 覆写被跳过，也会保留静态组，可在日志查找 `skip invalid Overwrite command`。
+- 电脑进程和 FlClash 专用策略继续由构建脚本排除。模块会替换机场原有分流，请避免叠加其他整套策略组覆写。
 
 UU 远程已知域名走直连，Parsec 官方 TCP 域名走「默认代理」，Parsec STUN 走直连。路由器按域名和 IP 匹配局域网客户端的连接。Parsec 点对点串流若需固定直连，可按实际对端 IP 加规则。[Parsec 连接要求](https://support.parsec.app/hc/en-us/articles/32381460716180-Parsec-Connectivity-Requirements)
 
 ## 更新和回退
 
 - 在 GitHub 编辑 [policy.json](../../rulesets/policy.json) 后，工作流会重新发布模块。OpenClash 可为远程模块设置更新周期，也可在模块页面手动更新。[远程模块更新说明](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/17-overwrite-module-examples.md)
+- 首次升级请手动刷新原模块并重启 OpenClash 一次。启用远程模块的定时更新后，`RESTART=true` 会在计划下载成功后重启 OpenClash，可能短暂断网，即使文件没有变化也可能重启。建议安排在空闲时段，或关闭模块定时更新，改用手动刷新并重启。规则集自身按各自的 interval 更新。
+- [build.py](../../build.py) 从共用策略生成分流，并从 [FlClash 源文件](../flclash/dynamic-country.source.js) 提取词表。修改这些源文件会触发自动发布。修改动态分组算法时需要分别维护 JS 和 Ruby，测试需要 Ruby 3.x、Python 3.12 和 Node.js。
 - 修改后看启动日志和最终配置。重点检查规则集是否加载、最终 MATCH 是否指向「默认代理」。
 - 回退单次变更时，重新应用 Git 上一个通过验证的 .conf。需要回到机场原有分流时，停用该覆写模块并应用。
