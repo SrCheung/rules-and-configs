@@ -66,18 +66,53 @@ class OpenClashRoutingTest(unittest.TestCase):
         self.assertNotIn("'", self.expression)
         self.overlay = {k.removesuffix("!"): v for k, v in yaml.safe_load(body).items()}
 
-    def apply_groups(self, names, providers=None):
-        value = {**self.overlay, "proxies": [{"name": n} for n in names],
+    def apply_groups(self, names, providers=None, base=None):
+        value = {**(base or {}), **self.overlay, "proxies": [{"name": n} for n in names],
                  "proxy-providers": providers or {}}
         program = ('require "json"; Value = JSON.parse(STDIN.read); '
-                   'groups = ' + self.expression + '; puts JSON.generate(groups)')
+                   'Value["proxy-groups"] = ' + self.expression + '; puts JSON.generate(Value)')
         output = subprocess.run(
             ["ruby", "-EUTF-8", "-e", program], input=json.dumps(value),
             capture_output=True, text=True, check=True)
-        groups = json.loads(output.stdout)
+        self.running = json.loads(output.stdout)
+        groups = self.running["proxy-groups"]
         indexed = {g["name"]: g for g in groups}
         self.assertEqual(len(indexed), len(groups))
         return indexed
+
+    def test_provider_dns_dependencies_are_removed_before_group_selection(self):
+        for providers in (None, {"airport": {"type": "http"}}):
+            base = {
+                "dns": {
+                    "listen": "0.0.0.0:7874", "enhanced-mode": "fake-ip",
+                    "fake-ip-filter": ["rule-set:stale", "rule-set:oc-cn-domain"],
+                    "nameserver-policy": {"rule-set:awavenue-ads,category-ads-all": "rcode://success"},
+                    "proxy-server-nameserver-policy": {"rule-set:cn": "system"},
+                    "nameserver": ["192.0.2.1"], "fallback": ["192.0.2.2"],
+                },
+                "hosts": {"router.lan": "lan", "test.invalid": "192.0.2.3"},
+                "sub-rules": {"old": ["RULE-SET,stale,REJECT"]},
+                "authentication": ["test:sample"], "mixed-port": 7893,
+                "tun": {"enable": True}, "ntp": {"enable": True},
+            }
+            self.apply_groups(["HK01"], providers, base)
+            running = self.running
+            for key in ("authentication", "mixed-port", "tun"):
+                self.assertEqual(running[key], base[key])
+            self.assertEqual(running["hosts"], {"router.lan": "lan"})
+            self.assertNotIn("sub-rules", running)
+            self.assertNotIn("ntp", running)
+            self.assertNotIn("x-personal-routing", running)
+            dns = running["dns"]
+            self.assertEqual(dns["listen"], "0.0.0.0:7874")
+            self.assertEqual(dns["enhanced-mode"], "fake-ip")
+            self.assertNotIn("nameserver-policy", dns)
+            self.assertNotIn("proxy-server-nameserver-policy", dns)
+            self.assertNotIn("192.0.2.", json.dumps(dns))
+            self.assertIn("rule-set:oc-cn-domain", dns["fake-ip-filter"])
+            for entry in dns["fake-ip-filter"]:
+                if entry.startswith("rule-set:"):
+                    self.assertIn(entry.split(":")[1], running["rule-providers"])
 
     def test_direct_nodes(self):
         names = ["东京 01", "HKG-1", "🇺🇸 Tokyo", "巴黎", "法兰西 FR02", "未知", "HK US", "CN2"]

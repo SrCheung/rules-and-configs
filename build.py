@@ -119,12 +119,53 @@ def openclash_lookup():
     }, notice
 
 
+def router_settings():
+    # OpenClash 0.48 writes these before it applies the remote module.
+    # The module owns upstream DNS and routing. Do not copy airport policies.
+    return {
+        "runtime": (
+            "proxies proxy-providers proxy-groups rule-providers rules "
+            "port socks-port redir-port tproxy-port mixed-port bind-address allow-lan "
+            "authentication skip-auth-prefix lan-allowed-ips lan-disallowed-ips "
+            "external-controller external-controller-cors secret external-ui external-ui-name "
+            "external-ui-url ipv6 interface-name routing-mark mode log-level global-ua "
+            "tun sniffer profile dns hosts"
+        ).split(),
+        "dns-runtime": (
+            "enable listen enhanced-mode fake-ip-range fake-ip-range6 ipv6 respect-rules"
+        ).split(),
+        "dns-base": {
+            "use-hosts": True,
+            "use-system-hosts": True,
+            "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+            "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+            "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29"],
+            "fake-ip-filter-mode": "blacklist",
+            "fake-ip-filter": ["+.lan", "+.local", "+.home.arpa", "+.localhost",
+                               "+.pool.ntp.org", "time.*.com", "rule-set:private_domain"],
+        },
+    }
+
+
 def openclash_command():
     # OpenClash applies YAML before ruby_edit. Keep one expression so failures
     # leave the complete static provider-compatible groups in place.
     script = r"""
     Value["proxy-groups"].then { |groups|
       data = Value.delete("x-personal-routing");
+      Value.keep_if { |key, val| data["runtime"].include?(key) };
+      previous = Value["dns"] || {};
+      dns = previous.select { |key, val| data["dns-runtime"].include?(key) }.merge(data["dns-base"]);
+      filters = (previous["fake-ip-filter"] || []).to_a;
+      if filters.include?("rule-set:oc-cn-domain") || filters.include?("RULE-SET,oc-cn-domain,real-ip") then
+        dns["fake-ip-filter"] << "rule-set:oc-cn-domain";
+      elsif filters.include?("geosite:cn") || filters.include?("GEOSITE,cn,real-ip") then
+        dns["fake-ip-filter"] << "geosite:cn";
+      end;
+      Value["dns"] = dns;
+      Value["hosts"] = (Value["hosts"] || {}).select { |host, target| target == "lan" };
+      Value["profile"] = (Value["profile"] || {}).slice("store-selected", "store-fake-ip");
+      Value.delete("sniffer") unless Value.dig("sniffer", "enable");
       next groups unless (Value["proxy-providers"] || {}).empty?;
       nodes = (Value["proxies"] || []).map { |p| p["name"] }.compact.uniq;
       auto = groups.find { |g| g["name"] == "全局自动测速" };
@@ -263,12 +304,13 @@ def render_openclash(policy):
 
     header = """# OpenClash 远程覆写模块
 # 在匹配配置文件中选用现有的机场配置，节点由该配置提供。
-# 本模块以自用策略组、规则集和分流规则完整替换配置中的对应字段。
+# 机场仅提供节点，统一接管 DNS 上游、策略组、规则集和分流规则。
 [General]
 RESTART=true
 [Overwrite]
 """
     header += openclash_command() + "\n[YAML]\n"
+    lookup.update(router_settings())
     lookup["fallback"] = list(regions)
     overlay = {"x-personal-routing!": lookup, "proxy-groups!": groups, "rule-providers!": providers, "rules!": rules}
     return header + yaml.safe_dump(overlay, allow_unicode=True, sort_keys=False, width=200)

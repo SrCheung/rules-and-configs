@@ -1,8 +1,12 @@
 # OpenClash
 
-[personal-routing.conf](personal-routing.conf) 是含 `[General]`、`[Overwrite]` 和 `[YAML]` 的远程覆写模块，以 OpenClash v0.48.002 的模块格式制作。它完整替换运行配置中的策略组、规则集和分流规则。每份基础配置通过自身的节点或 `proxy-providers` 提供代理，并可独立维护 DNS 等设置。[OpenClash 覆写模块格式](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/16-overwrite-module-format.md)
+[personal-routing.conf](personal-routing.conf) 是含 `[General]`、`[Overwrite]` 和 `[YAML]` 的远程覆写模块，以 OpenClash v0.48.002 的模块格式制作。它完整替换运行配置中的策略组、规则集和分流规则。机场通过 `proxies` 或 `proxy-providers` 提供节点。模块在 OpenClash 完成本机设置后统一整理运行配置，原始订阅文件保持不变。[OpenClash 覆写模块格式](https://github.com/vernesong/OpenClash/blob/master/.github/skills/openclash-user-guide/16-overwrite-module-format.md)
 
-模块为现有 DNS 分流提供 `private_domain` 和 `cn_domain`，并为 OpenClash 的大陆绕过保留 `oc-cn-domain`。三者均取用公开规则集。
+## DNS 与本机设置
+
+机场自带的 DNS 策略、广告拦截、域名映射及子规则不再参与分流，避免引用已替换的规则集。默认上游为阿里和腾讯 DoH，解析上游及节点域名使用 223.5.5.5 和 119.29.29.29。模块保留路由器的 DNS 监听、IPv6、增强模式及 Fake-IP 地址段，并保留 OpenClash 添加的大陆绕过标记。自建上游、hosts 和额外 Fake-IP 例外请在后置本地模块维护。
+
+端口、认证、控制面板和 TUN 等参数沿用 OpenClash 写入的值。请使用 OpenClash v0.48.002 或已验证支持该 Ruby 覆写语法的版本。启动后应同时看到 YAML 和 Ruby 加载记录，只有静态分组时检查 Ruby 是否被跳过。
 
 ## 应用
 
