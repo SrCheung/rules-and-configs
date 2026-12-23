@@ -105,10 +105,10 @@ def openclash_lookup():
 
     han = [key for key in names if re.search(r"[\u3400-\u9fff]", key)]
     latin = [key for key in names if key not in han]
-    titles = alternatives(table("NOTICE_TITLES"))
+    titles = alternatives(table("NOTICE_TITLES") + ["发布页", "發布頁"])
     notice = (
-        r"(?i)^[\s★☆|·•!！:：=_~📢📣🔔📅⏳💡📊🚀️-]*(?:(?:【[^】]{1,32}】|\[[^\]]{1,32}\])\s*){0,2}"
-        r"(?:(?:" + titles + r")(?:$|[\s\d:=：|,，。!！?/【(_-]|https?://)|https?://|www\.|t\.me/"
+        r"(?i)^[\s★☆|·•!！:：=_~📢📣🔔📅⏳💡📊🚀️🇦-🇿-]*(?:(?:【[^】]{1,32}】|\[[^\]]{1,32}\])\s*){0,2}"
+        r"(?:(?:" + titles + r")(?:$|[\s\d:=：|,，。!！?/【(_-]|剩余|剩餘|https?://)|https?://|www\.|t\.me/"
         r"|(?:流量|剩余|剩餘|已用|用量|到期|重置|expire|reset)\s*[:：=]\s*\d"
         r"|\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?$|\d+([.,]\d+)*\s*[kmgt]i?b\s*(/|$)|[-=─━]{3,}$)"
     )
@@ -134,7 +134,8 @@ def openclash_command():
       latin = /(?<![a-z0-9])(?:#{data["latin"]})(?![a-z])/;
       bins = nodes.group_by { |n|
         hits = [];
-        n.gsub(/[🇦-🇿]{2}/) { |flag| hits << data["flags"][flag] };
+        region_name = n.gsub(/🇨🇳(?=\s*(?:台湾|台灣|臺灣|Taiwan))/i, "🇹🇼");
+        region_name.gsub(/[🇦-🇿]{2}/) { |flag| hits << data["flags"][flag] };
         hits.compact!;
         if hits.empty? then
           lower = n.downcase;

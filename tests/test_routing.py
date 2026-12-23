@@ -94,6 +94,15 @@ class OpenClashRoutingTest(unittest.TestCase):
             self.assertNotIn("include-all", group)
             self.assertTrue(group["proxies"])
 
+    def test_flagged_notices_and_taiwan_label(self):
+        node = "🇨🇳台湾高速02"
+        groups = self.apply_groups([node, "🇦🇱 剩余流量：10 GB", "🇺🇳 官网 example.org",
+                                    "距离下次重置剩余：2 天", "发布页: example.org", "🇦🇱 套餐到期：明天"])
+        self.assertEqual(groups["手动节点"]["proxies"], [node])
+        self.assertEqual(groups["台湾自动测速"]["proxies"], [node])
+        self.assertNotIn("中国自动测速", groups)
+        self.assertNotIn("未识别地区", groups)
+
     def test_provider_and_mixed_subscriptions(self):
         for names in ([], ["HK-1"]):
             groups = self.apply_groups(names, {"airport": {"type": "http"}})
