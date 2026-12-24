@@ -3,25 +3,23 @@
 [General]
 dns-server = system
 
-[Remote Proxy]
-# 在设备上替换占位链接并将 enabled 改为 true。
-机场订阅 = https://example.invalid/replace-with-airport-subscription,enabled=false
+# 请在 Loon 的节点订阅中添加机场，名称自定。筛选范围包含本地和订阅节点。
 
 [Remote Filter]
-有效节点 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).+"
-地区节点1 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:香港|Hong[ _-]*Kong|🇭🇰|(?:^|[^a-z])(?:HK)(?:[^a-z]|$))"
-地区节点2 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:台湾|臺灣|台灣|Taiwan|🇹🇼|(?:^|[^a-z])(?:TW)(?:[^a-z]|$))"
-地区节点3 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:日本|Japan|🇯🇵|(?:^|[^a-z])(?:JP)(?:[^a-z]|$))"
-地区节点4 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:新加坡|狮城|獅城|Singapore|🇸🇬|(?:^|[^a-z])(?:SG)(?:[^a-z]|$))"
-地区节点5 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:韩国|韓國|Korea|🇰🇷|(?:^|[^a-z])(?:KR)(?:[^a-z]|$))"
-地区节点6 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:马来西亚|馬來西亞|Malaysia|🇲🇾|(?:^|[^a-z])(?:MY)(?:[^a-z]|$))"
-地区节点7 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:美国|美國|United[ _-]*States|🇺🇸|(?:^|[^a-z])(?:US)(?:[^a-z]|$))"
-地区节点8 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:英国|英國|United[ _-]*Kingdom|🇬🇧|(?:^|[^a-z])(?:UK|GB)(?:[^a-z]|$))"
-地区节点9 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:德国|德國|Germany|🇩🇪|(?:^|[^a-z])(?:DE)(?:[^a-z]|$))"
-地区节点10 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:荷兰|荷蘭|Netherlands|🇳🇱|(?:^|[^a-z])(?:NL)(?:[^a-z]|$))"
-地区节点11 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:阿尔巴尼亚|阿爾巴尼亞|Albania|🇦🇱|(?:^|[^a-z])(?:AL)(?:[^a-z]|$))"
-地区节点12 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:加拿大|Canada|🇨🇦|(?:^|[^a-z])(?:CA)(?:[^a-z]|$))"
-地区节点13 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:澳大利亚|澳洲|Australia|🇦🇺|(?:^|[^a-z])(?:AU)(?:[^a-z]|$))"
+有效节点 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).+"
+地区节点1 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:香港|Hong[ _-]*Kong|🇭🇰|(?:^|[^a-z])(?:HK)(?:[^a-z]|$))|九龙|九龍|Kowloon)"
+地区节点2 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:台湾|臺灣|台灣|Taiwan|🇹🇼|(?:^|[^a-z])(?:TW)(?:[^a-z]|$))|台北|臺北|高雄|Taipei|Kaohsiung)"
+地区节点3 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:日本|Japan|🇯🇵|(?:^|[^a-z])(?:JP)(?:[^a-z]|$))|东京|東京|大阪|福冈|福岡|Tokyo|Osaka|Fukuoka)"
+地区节点4 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:新加坡|狮城|獅城|Singapore|🇸🇬|(?:^|[^a-z])(?:SG)(?:[^a-z]|$))"
+地区节点5 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:韩国|韓國|Korea|🇰🇷|(?:^|[^a-z])(?:KR)(?:[^a-z]|$))|首尔|首爾|Seoul)"
+地区节点6 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:马来西亚|馬來西亞|Malaysia|🇲🇾|(?:^|[^a-z])(?:MY)(?:[^a-z]|$))|吉隆坡|Kuala[ _-]*Lumpur)"
+地区节点7 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:美国|美國|United[ _-]*States|🇺🇸|(?:^|[^a-z])(?:US)(?:[^a-z]|$))|洛杉矶|洛杉磯|西雅图|西雅圖|纽约|紐約|硅谷|矽谷|Los[ _-]*Angeles|Seattle|New[ _-]*York|(?:^|[^a-z])USA(?:[^a-z]|$))"
+地区节点8 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:英国|英國|United[ _-]*Kingdom|🇬🇧|(?:^|[^a-z])(?:UK|GB)(?:[^a-z]|$))|伦敦|倫敦|London)"
+地区节点9 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:德国|德國|Germany|🇩🇪|(?:^|[^a-z])(?:DE)(?:[^a-z]|$))|法兰克福|法蘭克福|Frankfurt)"
+地区节点10 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:荷兰|荷蘭|Netherlands|🇳🇱|(?:^|[^a-z])(?:NL)(?:[^a-z]|$))|阿姆斯特丹|Amsterdam)"
+地区节点11 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:阿尔巴尼亚|阿爾巴尼亞|Albania|🇦🇱|(?:^|[^a-z])(?:AL)(?:[^a-z]|$))|地拉那|Tirana)"
+地区节点12 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:加拿大|Canada|🇨🇦|(?:^|[^a-z])(?:CA)(?:[^a-z]|$))|多伦多|多倫多|温哥华|溫哥華|Toronto|Vancouver)"
+地区节点13 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:澳大利亚|澳洲|Australia|🇦🇺|(?:^|[^a-z])(?:AU)(?:[^a-z]|$))|悉尼|雪梨|墨尔本|墨爾本|Sydney|Melbourne)"
 
 [Proxy Group]
 默认代理 = select,全局自动测速,手动节点,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速
