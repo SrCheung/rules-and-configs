@@ -2,7 +2,9 @@
 
 这个仓库管理个人分流策略及 FlClash、OpenClash 和 Loon 配置。每家机场继续在客户端里单独维护订阅。
 
-在原有 Loon 配置里添加规则时，打开 [Loon 规则订阅页](configs/loon/subscriptions.md)，按顺序点选需要的规则和策略组。
+Loon 推荐用[一个链接导入全部分流和地区测速组](configs/loon/README.md)，再在设备上逐家添加机场，订阅名称自定。
+
+仅在原有 Loon 配置里添加规则时，打开 [Loon 规则订阅页](configs/loon/subscriptions.md)，按顺序点选需要的规则和策略组。
 
 [如何推送规则并让客户端沿用原链接更新](PUBLISH.md) · [复制客户端 Raw 地址](#仓库文件地址)
 

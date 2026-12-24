@@ -25,6 +25,21 @@ RULE_TYPES = {
 RULE_TRANSLATIONS = {"NETWORK": "PROTOCOL", "DST-PORT": "DEST-PORT"}
 RULE_KEY = re.compile(r"(^|\()([A-Z][A-Z0-9-]*),")
 NON_NODES = r"(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)"
+# Loon 的筛选器不指定订阅名，覆盖设备当前可用的全部来源。
+REGION_ALIASES = {
+    "香港自动测速": "九龙|九龍|Kowloon",
+    "台湾自动测速": "台北|臺北|高雄|Taipei|Kaohsiung",
+    "日本自动测速": "东京|東京|大阪|福冈|福岡|Tokyo|Osaka|Fukuoka",
+    "韩国自动测速": "首尔|首爾|Seoul",
+    "马来西亚自动测速": "吉隆坡|Kuala[ _-]*Lumpur",
+    "美国自动测速": "洛杉矶|洛杉磯|西雅图|西雅圖|纽约|紐約|硅谷|矽谷|Los[ _-]*Angeles|Seattle|New[ _-]*York|(?:^|[^a-z])USA(?:[^a-z]|$)",
+    "英国自动测速": "伦敦|倫敦|London",
+    "德国自动测速": "法兰克福|法蘭克福|Frankfurt",
+    "荷兰自动测速": "阿姆斯特丹|Amsterdam",
+    "阿尔巴尼亚自动测速": "地拉那|Tirana",
+    "加拿大自动测速": "多伦多|多倫多|温哥华|溫哥華|Toronto|Vancouver",
+    "澳大利亚自动测速": "悉尼|雪梨|墨尔本|墨爾本|Sydney|Melbourne",
+}
 INLINE_FEED_NAMES = {
     "DIRECT": "direct",
     "REJECT": "shared-reject",
@@ -137,7 +152,7 @@ def render_loon(policy, regions):
     if not local or not local[-1] or not local[-1].startswith("FINAL,"):
         raise ValueError("Loon 需要以 FINAL 作为最后一条本地规则")
 
-    filters = [f'有效节点 = NameRegex,机场订阅,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
+    filters = [f'有效节点 = NameRegex,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
     group_lines = []
     for group in groups.values():
         name = group["name"]
@@ -157,14 +172,16 @@ def render_loon(policy, regions):
         group_lines.append(f"{name} = {group['type']}," + ",".join(options + speed_options(group)))
     for index, (name, pattern) in enumerate(regions.items(), start=1):
         filter_name = f"地区节点{index}"
-        filters.append(f'{filter_name} = NameRegex,机场订阅,FilterKey="(?i)^(?!.*{NON_NODES}).*{pattern.removeprefix("(?i)")}"')
+        match = pattern.removeprefix("(?i)")
+        if name in REGION_ALIASES:
+            match = f"(?:{match}|{REGION_ALIASES[name]})"
+        filters.append(f'{filter_name} = NameRegex,FilterKey="(?i)^(?!.*{NON_NODES}).*{match}"')
         group_lines.append(f"{name} = url-test,{filter_name}," + ",".join(speed_options(groups["全局自动测速"])))
 
     sections = [
         "# 由 policy.json 生成。建议使用 Loon 3.5.3（1008）或以上版本。",
         "[General]\ndns-server = system",
-        "[Remote Proxy]\n# 在设备上替换占位链接并将 enabled 改为 true。\n"
-        "机场订阅 = https://example.invalid/replace-with-airport-subscription,enabled=false",
+        "# 请在 Loon 的节点订阅中添加机场，名称自定。筛选范围包含本地和订阅节点。",
         "[Remote Filter]\n" + "\n".join(filters),
         "[Proxy Group]\n" + "\n".join(group_lines),
         "[Rule]\n" + "\n".join(rule for rule in local if rule is not None),

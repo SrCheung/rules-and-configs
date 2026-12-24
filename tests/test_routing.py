@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import unittest
 
@@ -6,6 +7,29 @@ import yaml
 
 from build import POLICY_PATH, region_filters, render_flclash, render_openclash, shared_policy
 from loon import DIRECTORY, render_loon
+
+
+class LoonNodeTest(unittest.TestCase):
+    def test_unscoped_filters(self):
+        policy = shared_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
+        regions = region_filters()
+        config, _, _ = render_loon(policy, regions)
+        self.assertNotIn("[Remote Proxy]", config)
+        filters = dict(re.findall(r'^(.+?) = NameRegex,FilterKey="(.+)"$', config, re.M))
+        self.assertEqual(len(filters), 1 + len(regions))
+        valid = re.compile(filters["有效节点"])
+        for label in ("甲 HK01", "乙 Tokyo 02", "未知线路"):
+            self.assertRegex(label, valid)
+        for label in ("剩余流量 10GB", "香港 到期时间", "JP 套餐到期", "官网：HK"):
+            for pattern in filters.values():
+                self.assertNotRegex(label, pattern)
+        for label, region in [("甲 HK01", "香港"), ("乙 🇭🇰 02", "香港"),
+                              ("乙 Tokyo 02", "日本"), ("甲 大阪", "日本"),
+                              ("USA-1", "美国"), ("台北 03", "台湾"),
+                              ("新加坡 SG01", "新加坡"), ("Business", None)]:
+            matches = [name for i, name in enumerate(regions, 1)
+                       if re.search(filters[f"地区节点{i}"], label)]
+            self.assertEqual(matches, [region + "自动测速"] if region else [], label)
 
 
 class SoftwareDisconnectTest(unittest.TestCase):
