@@ -45,11 +45,13 @@ INLINE_FEED_NAMES = {
     "REJECT": "shared-reject",
     "默认代理": "default-proxy",
     "手动节点": "manual",
+    "Muse": "muse",
     "Google": "google",
     "Google Play": "google-play",
     "Disney+": "disney-plus",
 }
 SUBSCRIPTION_LABELS = {
+    "inline-muse": "Muse（Meta AI）",
     "lan-domain": "局域网域名",
     "lan-ip-no-resolve": "局域网 IP",
     "china-domain": "国内域名",

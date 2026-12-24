@@ -112,6 +112,23 @@ class OpenClashRoutingTest(unittest.TestCase):
         self.assertEqual(len(indexed), len(groups))
         return indexed
 
+    def test_muse_routes(self):
+        policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+        shared = shared_policy(policy)
+        loon, _, files = render_loon(shared, region_filters())
+        rules = ["DOMAIN-SUFFIX,muse.ai,Muse", "DOMAIN-SUFFIX,meta.ai,Muse"]
+        for lines in (policy["rules"], self.overlay["rules"], loon.splitlines()):
+            for rule in rules:
+                self.assertEqual(lines.count(rule), 1)
+                if "DOMAIN-KEYWORD,meta,默认代理" in lines:
+                    self.assertLess(lines.index(rule), lines.index("DOMAIN-KEYWORD,meta,默认代理"))
+            self.assertFalse(any(line.startswith("DOMAIN-KEYWORD,muse,") for line in lines))
+        self.assertEqual(files[DIRECTORY / "rules/inline-muse.list"].splitlines()[1:],
+                         ["DOMAIN-SUFFIX,muse.ai", "DOMAIN-SUFFIX,meta.ai"])
+        self.assertIn("inline-muse.list,policy=Muse,", files[DIRECTORY / "rule-subscriptions.conf"])
+        self.assertIn("Muse = select,默认代理,", loon)
+        self.assertEqual(self.apply_groups(["HK01"])["Muse"]["proxies"][0], "默认代理")
+
     def test_icons_across_clients(self):
         policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
         icons = policy["group-icons"]
@@ -133,7 +150,7 @@ class OpenClashRoutingTest(unittest.TestCase):
         fl = {g["name"]: g for g in config["proxy-groups"]}
         for name, url in icons.items():
             self.assertEqual(fl[name]["icon"], url, name)
-        for name in exclusive | {"JAVDb"}:
+        for name in exclusive | {"JAVDb", "Muse"}:
             self.assertRegex(fl[name]["icon"], r"^https://raw[.]githubusercontent[.]com/SrCheung/rules-and-configs/main/rulesets/icons/[a-z]+[.]png$")
             asset = POLICY_PATH.parent / "icons" / fl[name]["icon"].split("/")[-1]
             self.assertTrue(asset.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))

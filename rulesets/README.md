@@ -26,4 +26,8 @@ OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部
 
 功能和应用图标引用 [Qure Color](https://github.com/Koolson/Qure)、[fmz200](https://github.com/fmz200/wool_scripts)、[Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) 及 Google 网站图标服务。旗帜来自 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter 和其他贡献者按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。图标均由客户端远程加载。
 
-[icons](icons/) 中的三张 PNG 通过仓库直链提供，避免客户端请求图标时依赖重定向。JAVDb 使用由 Google 网站图标服务返回的 javdb.com 站点图标，Rhino 使用 [McNeel 的标志](https://www.rhino3d.com/images/rhino-logo.png)，Adobe 使用 [Dashboard Icons 的品牌图标](https://github.com/homarr-labs/dashboard-icons/blob/main/png/adobe.png)。Rhino 和 Adobe 断联开关仅在 FlClash 显示。
+[icons](icons/) 中的 PNG 通过仓库直链提供，避免客户端请求图标时依赖重定向。JAVDb 使用由 Google 网站图标服务返回的 javdb.com 站点图标，Rhino 使用 [McNeel 的标志](https://www.rhino3d.com/images/rhino-logo.png)，Adobe 使用 [Dashboard Icons 的品牌图标](https://github.com/homarr-labs/dashboard-icons/blob/main/png/adobe.png)。Rhino 和 Adobe 断联开关仅在 FlClash 显示。
+
+## Muse（Meta AI）
+
+三端的 Muse 策略组匹配 `muse.ai`、`meta.ai` 和它们的子域名，排在通用 Meta 关键词前，默认跟随「默认代理」。图标取自 [Muse 官网图标包](https://muse.ai/favicon.ico) 内的 128 × 128 PNG。使用 Loon 单条订阅时，添加 [Muse 列表](../configs/loon/rules/inline-muse.list) 并放在 `inline-default-proxy` 前。完整配置已包含这两条规则。
