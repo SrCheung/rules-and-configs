@@ -22,6 +22,8 @@ OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部
 
 ## 策略组图标
 
-在 [policy.json](policy.json) 的 `group-icons` 中按完整组名维护 HTTPS 图片地址。Loon 使用 `img-url`，FlClash 和 OpenClash 使用 `icon`。地区测速组和 Google Play 对应地区共用旗帜。动态组随机场节点出现，客户端或面板需支持显示图标。更新时刷新完整配置、扩展脚本或覆写模块。
+在 [policy.json](policy.json) 的 `group-icons` 中按完整组名维护 HTTPS 图片地址。Loon 使用 `img-url`，FlClash 和 OpenClash 使用 `icon`。地区测速组和 Google Play 对应地区共用旗帜。动态组根据机场节点生成，客户端或面板需支持显示图标。更新时刷新完整配置、扩展脚本或覆写模块。
 
 功能和应用图标引用 [Qure Color](https://github.com/Koolson/Qure)、[fmz200](https://github.com/fmz200/wool_scripts)、[Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) 及 Google 网站图标服务。旗帜来自 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter 和其他贡献者按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。图标均由客户端远程加载。
+
+[icons](icons/) 中的三张 PNG 通过仓库直链提供，避免客户端请求图标时依赖重定向。JAVDb 使用由 Google 网站图标服务返回的 javdb.com 站点图标，Rhino 使用 [McNeel 的标志](https://www.rhino3d.com/images/rhino-logo.png)，Adobe 使用 [Dashboard Icons 的品牌图标](https://github.com/homarr-labs/dashboard-icons/blob/main/png/adobe.png)。Rhino 和 Adobe 断联开关仅在 FlClash 显示。

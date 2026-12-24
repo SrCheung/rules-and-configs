@@ -118,7 +118,8 @@ class OpenClashRoutingTest(unittest.TestCase):
         loon, _, _ = render_loon(shared_policy(policy), region_filters())
         section = loon.split("[Proxy Group]\n")[1].split("\n\n")[0]
         names = [line.split(" = ")[0] for line in section.splitlines()]
-        self.assertEqual(set(names), set(icons))
+        exclusive = set(policy["flclash-only-groups"])
+        self.assertEqual(set(names), set(icons) - exclusive)
         self.assertEqual(len(set(icons.values())), len(icons))
         for line in section.splitlines():
             name = line.split(" = ")[0]
@@ -130,9 +131,16 @@ class OpenClashRoutingTest(unittest.TestCase):
         config = json.loads(subprocess.check_output(["node", "-e", js, json.dumps(payload)], text=True))
         self.assertNotIn("group-icons", config)
         fl = {g["name"]: g for g in config["proxy-groups"]}
-        for groups in (fl, self.apply_groups(nodes), self.apply_groups([], {"sub": {"type": "http"}})):
-            for name, url in icons.items():
-                self.assertEqual(groups[name]["icon"], url, name)
+        for name, url in icons.items():
+            self.assertEqual(fl[name]["icon"], url, name)
+        for name in exclusive | {"JAVDb"}:
+            self.assertRegex(fl[name]["icon"], r"^https://raw[.]githubusercontent[.]com/SrCheung/rules-and-configs/main/rulesets/icons/[a-z]+[.]png$")
+            asset = POLICY_PATH.parent / "icons" / fl[name]["icon"].split("/")[-1]
+            self.assertTrue(asset.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        for groups in (self.apply_groups(nodes), self.apply_groups([], {"sub": {"type": "http"}})):
+            self.assertTrue(exclusive.isdisjoint(groups))
+            for name in names:
+                self.assertEqual(groups[name]["icon"], icons[name], name)
         for groups in (fl, self.apply_groups(nodes)):
             for label in region_filters():
                 self.assertEqual(groups[label.removesuffix("自动测速")]["icon"], icons[label])
