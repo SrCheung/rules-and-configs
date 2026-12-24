@@ -8,9 +8,9 @@
 2. 在「脚本」页添加 dynamic-country.js。更新已有绑定时，在原脚本条目内替换全文并保存。
 3. 在每家机场的「扩展 → 扩展脚本」中选同一个脚本。使用「规则」模式，在「默认代理」中选国家或全局自动测速。固定具体线路时用「手动节点」。[FlClash 脚本导入与编辑](https://github.com/concord-net/FlClash/blob/v0.9.5/lib/views/config/scripts.dart) · [扩展脚本绑定](https://github.com/concord-net/FlClash/blob/v0.9.5/lib/views/profiles/extend/script.dart)
 
-## Rhino / Adobe 断联
+## Rhino 和 Adobe 独立断联
 
-在「代理」页打开「Rhino / Adobe 断联」策略组。首次加载默认选 `REJECT`，会拒绝脚本中列出的 Adobe 域名和 `api.mcneel.com`。选择 `PASS` 后，这批请求继续按后续规则分流。FlClash 在每台设备的当前机场配置中保存策略组选择。切换后请用新连接验证效果。 [Mihomo 内置策略](https://wiki.metacubex.one/config/proxies/built-in/)
+在「代理」页打开「Rhino 断联」或「Adobe 断联」策略组，分别控制 `api.mcneel.com` 和脚本中列出的 Adobe 域名。两个新组首次加载均默认选 `REJECT`。选择 `PASS` 后，该组匹配的请求继续按后续规则分流。FlClash 在每台设备的当前机场配置中保存策略组选择。切换后请用新连接验证效果。 [Mihomo 内置策略](https://wiki.metacubex.one/config/proxies/built-in/)
 
 ## 更新和回退
 

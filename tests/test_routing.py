@@ -11,15 +11,23 @@ from loon import DIRECTORY, render_loon
 class SoftwareDisconnectTest(unittest.TestCase):
     def test_only_flclash_gets_the_switch_and_loon_keeps_legacy_urls(self):
         policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-        switch = "Rhino / Adobe 断联"
+        for switch in ("Rhino 断联", "Adobe 断联"):
+            with self.subTest(switch=switch):
+                self.check_switch(policy, switch)
+
+    def check_switch(self, policy, switch):
+        self.assertIn(switch, policy["flclash-only-groups"])
         group = next((group for group in policy["proxy-groups"] if group["name"] == switch), None)
         self.assertIsNotNone(group, "FlClash disconnect selector is missing")
         self.assertEqual(group["type"], "select")
         self.assertEqual(group["proxies"], ["REJECT", "PASS"])
 
         matchers = [rule.rsplit(",", 1)[0] for rule in policy["rules"] if rule.endswith("," + switch)]
-        self.assertEqual(len(matchers), 8)
-        self.assertIn("DOMAIN,api.mcneel.com", matchers)
+        if switch == "Rhino 断联":
+            self.assertEqual(matchers, ["DOMAIN,api.mcneel.com"])
+        else:
+            self.assertEqual(len(matchers), 7)
+            self.assertTrue(all("adobe" in rule for rule in matchers))
         flclash = render_flclash(policy)
         self.assertNotIn('"flclash-only-groups"', flclash)
         for rule in matchers:
