@@ -19,3 +19,9 @@
 Loon 使用 MetaCubeX 同目录的文本规则生成配套列表，blackmatrix7 规则使用它提供的 Loon 版链接。Loon 的本地规则优先于远程列表，设备进程匹配从通用配置中略去。[Loon 规则优先级](https://nsloon.app/docs/Rule/)
 
 OpenClash 使用与 FlClash 一致的常用策略组名称。OpenClash 的大部分规则集使用 `personal-` 前缀，局域网和国内域名规则集保留 `private_domain` 和 `cn_domain` 两个名称，供现有 DNS 分流配置引用。生成 OpenClash 模块时会跳过客户端进程规则及 [构建脚本](../build.py) 中明确限定给 FlClash 的规则。域名匹配与进程匹配各写一条，方便路由器使用对应的域名策略。
+
+## 策略组图标
+
+在 [policy.json](policy.json) 的 `group-icons` 中按完整组名维护 HTTPS 图片地址。Loon 使用 `img-url`，FlClash 和 OpenClash 使用 `icon`。地区测速组和 Google Play 对应地区共用旗帜。动态组随机场节点出现，客户端或面板需支持显示图标。更新时刷新完整配置、扩展脚本或覆写模块。
+
+功能和应用图标引用 [Qure Color](https://github.com/Koolson/Qure)、[fmz200](https://github.com/fmz200/wool_scripts)、[Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) 及 Google 网站图标服务。旗帜来自 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter 和其他贡献者按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。图标均由客户端远程加载。

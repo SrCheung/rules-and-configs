@@ -195,6 +195,7 @@ def openclash_command():
         end;
         hits.uniq.size == 1 ? hits.first : nil
       };
+      icons = groups.map { |g| [g["name"], g["icon"]] }.to_h;
       base = groups.reject { |g| data["fallback"].include?(g["name"]) };
       used = base.map { |g| g["name"] } + nodes;
       unique = lambda { |key|
@@ -209,12 +210,13 @@ def openclash_command():
       (bins.keys.compact.sort + [nil]).each { |key|
         if bins.key?(key) then
           options = bins[key].dup;
+          icon = icons[key.to_s + "自动测速"] || auto["icon"];
           if key then
             label = unique.call(key + "自动测速");
-            speeds << explicit.call(auto, options.dup).merge("name" => label);
+            speeds << explicit.call(auto, options.dup).merge("name" => label, "icon" => icon);
             options.unshift(label);
           end;
-          play << {"name" => unique.call(key || "未识别地区"), "type" => "select", "proxies" => options};
+          play << {"name" => unique.call(key || "未识别地区"), "type" => "select", "icon" => icon, "proxies" => options};
         end;
       };
       labels = speeds.map { |g| g["name"] };
@@ -268,6 +270,7 @@ def render_openclash(policy):
         group.pop("proxies", None)
         groups.append(group)
     for group in groups:
+        group["icon"] = policy["group-icons"][group["name"]]
         if group.get("include-all"):
             group["exclude-filter"] = notice
     group_names = {group["name"] for group in groups}

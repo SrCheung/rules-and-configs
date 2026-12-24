@@ -154,6 +154,11 @@ def render_loon(policy, regions):
 
     filters = [f'有效节点 = NameRegex,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
     group_lines = []
+
+    def add_group(name, kind, options):
+        icon = policy["group-icons"][name]
+        group_lines.append(f"{name} = " + ",".join([kind, *options, f"img-url={icon}"]))
+
     for group in groups.values():
         name = group["name"]
         options = [
@@ -169,14 +174,14 @@ def render_loon(policy, regions):
         options = list(dict.fromkeys(options))
         if not options:
             raise ValueError(f"Loon 策略组缺少可用选项：{name}")
-        group_lines.append(f"{name} = {group['type']}," + ",".join(options + speed_options(group)))
+        add_group(name, group["type"], options + speed_options(group))
     for index, (name, pattern) in enumerate(regions.items(), start=1):
         filter_name = f"地区节点{index}"
         match = pattern.removeprefix("(?i)")
         if name in REGION_ALIASES:
             match = f"(?:{match}|{REGION_ALIASES[name]})"
         filters.append(f'{filter_name} = NameRegex,FilterKey="(?i)^(?!.*{NON_NODES}).*{match}"')
-        group_lines.append(f"{name} = url-test,{filter_name}," + ",".join(speed_options(groups["全局自动测速"])))
+        add_group(name, "url-test", [filter_name, *speed_options(groups["全局自动测速"])])
 
     sections = [
         "# 由 policy.json 生成。建议使用 Loon 3.5.3（1008）或以上版本。",

@@ -112,6 +112,31 @@ class OpenClashRoutingTest(unittest.TestCase):
         self.assertEqual(len(indexed), len(groups))
         return indexed
 
+    def test_icons_across_clients(self):
+        policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+        icons = policy["group-icons"]
+        loon, _, _ = render_loon(shared_policy(policy), region_filters())
+        section = loon.split("[Proxy Group]\n")[1].split("\n\n")[0]
+        names = [line.split(" = ")[0] for line in section.splitlines()]
+        self.assertEqual(set(names), set(icons))
+        self.assertEqual(len(set(icons.values())), len(icons))
+        for line in section.splitlines():
+            name = line.split(" = ")[0]
+            self.assertTrue(line.endswith(",img-url=" + icons[name]), name)
+            self.assertRegex(icons[name], r"^https://[^,\s]+$")
+        nodes = [name.removesuffix("自动测速") + " 01" for name in region_filters()]
+        js = render_flclash(policy) + "\nconsole.log(JSON.stringify(main(JSON.parse(process.argv[1]))));"
+        payload = {"proxies": [{"name": n, "type": "ss", "server": "node.example.org", "port": 443} for n in nodes]}
+        config = json.loads(subprocess.check_output(["node", "-e", js, json.dumps(payload)], text=True))
+        self.assertNotIn("group-icons", config)
+        fl = {g["name"]: g for g in config["proxy-groups"]}
+        for groups in (fl, self.apply_groups(nodes), self.apply_groups([], {"sub": {"type": "http"}})):
+            for name, url in icons.items():
+                self.assertEqual(groups[name]["icon"], url, name)
+        for groups in (fl, self.apply_groups(nodes)):
+            for label in region_filters():
+                self.assertEqual(groups[label.removesuffix("自动测速")]["icon"], icons[label])
+
     def test_provider_dns_dependencies_are_removed_before_group_selection(self):
         for providers in (None, {"airport": {"type": "http"}}):
             base = {

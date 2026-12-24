@@ -530,7 +530,9 @@ function createRegionMatcher() {
       const label = alias.normalize("NFKC").toLowerCase();
       const names = /[\u3400-\u9fff]/u.test(label) ? ideographicNames : latinNames;
       const previous = names.get(label);
-      names.set(label, previous === undefined || previous === code ? code : null);
+      // GB/UK 和 DE/DD 等同名代码共用一个地区组。
+      if (previous === undefined) names.set(label, code);
+      else if (previous && REGIONS[previous][0] !== officialNames[0]) names.set(label, null);
     }
   }
   const ideographicPattern = new RegExp(buildNamePattern(ideographicNames), "gu");
@@ -670,5 +672,10 @@ function main(config) {
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };
   });
-  return { ...POLICY, proxies, "proxy-groups": [...groups, ...countryGroups, ...playGroups] };
+  const { "group-icons": icons, ...configBase } = POLICY;
+  const decorated = [...groups, ...countryGroups, ...playGroups].map((group) => {
+    const icon = icons[group.name] || icons[group.name + "自动测速"];
+    return icon ? { ...group, icon } : group;
+  });
+  return { ...configBase, proxies, "proxy-groups": decorated };
 }
