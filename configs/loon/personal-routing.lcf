@@ -26,6 +26,7 @@ dns-server = system
 全局自动测速 = url-test,有效节点,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
 手动节点 = select,有效节点,img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/select.png
 OpenAI = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
+Muse = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/rulesets/icons/muse.png
 Gemini = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Gemini_01.png
 Google = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
 Google Play = select,全局自动测速,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/google-play.png
@@ -70,7 +71,8 @@ DOMAIN-SUFFIX,autodesk.net,手动节点
 DOMAIN-SUFFIX,autodesk.io,手动节点
 DOMAIN-KEYWORD,nvidia,DIRECT
 DOMAIN-KEYWORD,camel-hub,Google
-DOMAIN-KEYWORD,muse,默认代理
+DOMAIN-SUFFIX,muse.ai,Muse
+DOMAIN-SUFFIX,meta.ai,Muse
 DOMAIN-KEYWORD,meta,默认代理
 DOMAIN-SUFFIX,uuyc.163.com,DIRECT
 AND,((PROTOCOL,UDP),(OR,((DOMAIN,stun.parsec.app),(DOMAIN,stun6.parsec.app)))),DIRECT

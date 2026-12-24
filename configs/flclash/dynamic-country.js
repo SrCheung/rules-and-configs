@@ -178,6 +178,7 @@ const POLICY = {
   "group-icons": {
     "默认代理": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png",
     "全局自动测速": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png",
+    "Muse": "https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/rulesets/icons/muse.png",
     "OpenAI": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png",
     "Claude": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Claude.png",
     "Google": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png",
@@ -383,7 +384,8 @@ const POLICY = {
     "DOMAIN-SUFFIX,autodesk.io,手动节点",
     "DOMAIN-KEYWORD,nvidia,DIRECT",
     "DOMAIN-KEYWORD,camel-hub,Google",
-    "DOMAIN-KEYWORD,muse,默认代理",
+    "DOMAIN-SUFFIX,muse.ai,Muse",
+    "DOMAIN-SUFFIX,meta.ai,Muse",
     "DOMAIN-KEYWORD,meta,默认代理",
     "DOMAIN-SUFFIX,uuyc.163.com,DIRECT",
     "OR,((PROCESS-NAME,com.netease.uuremote),(PROCESS-NAME,GameViewer.exe),(PROCESS-NAME,GameViewerServer.exe),(PROCESS-NAME,GameViewerService.exe),(PROCESS-NAME,GameViewerLauncher.exe),(PROCESS-NAME,GameViewerHealthd.exe),(PROCESS-NAME,uuyc-cli.exe),(PROCESS-NAME,uuyc-mux.exe)),DIRECT",
@@ -464,6 +466,17 @@ const POLICY = {
     },
     {
       "name": "OpenAI",
+      "type": "select",
+      "proxies": [
+        "默认代理",
+        "美国自动",
+        "日本自动",
+        "香港自动",
+        "手动节点"
+      ]
+    },
+    {
+      "name": "Muse",
       "type": "select",
       "proxies": [
         "默认代理",
