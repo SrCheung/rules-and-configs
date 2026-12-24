@@ -175,6 +175,35 @@ function filterAirportNodes(sourceNodes) {
 
 const POLICY = {
   "mode": "rule",
+  "group-icons": {
+    "默认代理": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png",
+    "全局自动测速": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png",
+    "OpenAI": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png",
+    "Claude": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Claude.png",
+    "Google": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png",
+    "GitHub": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png",
+    "YouTube": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png",
+    "Netflix": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix_Letter.png",
+    "Disney+": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney+.png",
+    "手动节点": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/select.png",
+    "Gemini": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Gemini_01.png",
+    "PikPak": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/PikPak.png",
+    "Google Play": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/google-play.png",
+    "JAVDb": "https://www.google.com/s2/favicons?domain=javdb.com&sz=128",
+    "香港自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ed-1f1f0.png",
+    "台湾自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f9-1f1fc.png",
+    "日本自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ef-1f1f5.png",
+    "新加坡自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f8-1f1ec.png",
+    "韩国自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f0-1f1f7.png",
+    "马来西亚自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f2-1f1fe.png",
+    "美国自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1fa-1f1f8.png",
+    "英国自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ec-1f1e7.png",
+    "德国自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e9-1f1ea.png",
+    "荷兰自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f3-1f1f1.png",
+    "阿尔巴尼亚自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e6-1f1f1.png",
+    "加拿大自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e8-1f1e6.png",
+    "澳大利亚自动测速": "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e6-1f1fa.png"
+  },
   "rule-providers": {
     "lan-domain": {
       "type": "http",
@@ -906,7 +935,9 @@ function createRegionMatcher() {
       const label = alias.normalize("NFKC").toLowerCase();
       const names = /[\u3400-\u9fff]/u.test(label) ? ideographicNames : latinNames;
       const previous = names.get(label);
-      names.set(label, previous === undefined || previous === code ? code : null);
+      // GB/UK 和 DE/DD 等同名代码共用一个地区组。
+      if (previous === undefined) names.set(label, code);
+      else if (previous && REGIONS[previous][0] !== officialNames[0]) names.set(label, null);
     }
   }
   const ideographicPattern = new RegExp(buildNamePattern(ideographicNames), "gu");
@@ -1046,5 +1077,10 @@ function main(config) {
     const options = group.proxies.flatMap((target) => PRESET_REGIONAL_GROUPS.has(target) ? countryLabels : [target]);
     return { ...group, proxies: [...new Set(options)] };
   });
-  return { ...POLICY, proxies, "proxy-groups": [...groups, ...countryGroups, ...playGroups] };
+  const { "group-icons": icons, ...configBase } = POLICY;
+  const decorated = [...groups, ...countryGroups, ...playGroups].map((group) => {
+    const icon = icons[group.name] || icons[group.name + "自动测速"];
+    return icon ? { ...group, icon } : group;
+  });
+  return { ...configBase, proxies, "proxy-groups": decorated };
 }

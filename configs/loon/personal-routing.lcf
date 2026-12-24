@@ -22,33 +22,33 @@ dns-server = system
 地区节点13 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:澳大利亚|澳洲|Australia|🇦🇺|(?:^|[^a-z])(?:AU)(?:[^a-z]|$))|悉尼|雪梨|墨尔本|墨爾本|Sydney|Melbourne)"
 
 [Proxy Group]
-默认代理 = select,全局自动测速,手动节点,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速
-全局自动测速 = url-test,有效节点,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-手动节点 = select,有效节点
-OpenAI = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Gemini = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Google = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Google Play = select,全局自动测速,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Claude = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-GitHub = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-YouTube = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Netflix = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-Disney+ = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-JAVDb = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-PikPak = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点
-香港自动测速 = url-test,地区节点1,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-台湾自动测速 = url-test,地区节点2,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-日本自动测速 = url-test,地区节点3,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-新加坡自动测速 = url-test,地区节点4,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-韩国自动测速 = url-test,地区节点5,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-马来西亚自动测速 = url-test,地区节点6,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-美国自动测速 = url-test,地区节点7,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-英国自动测速 = url-test,地区节点8,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-德国自动测速 = url-test,地区节点9,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-荷兰自动测速 = url-test,地区节点10,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-阿尔巴尼亚自动测速 = url-test,地区节点11,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-加拿大自动测速 = url-test,地区节点12,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
-澳大利亚自动测速 = url-test,地区节点13,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50
+默认代理 = select,全局自动测速,手动节点,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+全局自动测速 = url-test,有效节点,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
+手动节点 = select,有效节点,img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/select.png
+OpenAI = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
+Gemini = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Gemini_01.png
+Google = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+Google Play = select,全局自动测速,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/google-play.png
+Claude = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Claude.png
+GitHub = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
+YouTube = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+Netflix = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix_Letter.png
+Disney+ = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney+.png
+JAVDb = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://www.google.com/s2/favicons?domain=javdb.com&sz=128
+PikPak = select,默认代理,香港自动测速,台湾自动测速,日本自动测速,新加坡自动测速,韩国自动测速,马来西亚自动测速,美国自动测速,英国自动测速,德国自动测速,荷兰自动测速,阿尔巴尼亚自动测速,加拿大自动测速,澳大利亚自动测速,手动节点,img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/PikPak.png
+香港自动测速 = url-test,地区节点1,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ed-1f1f0.png
+台湾自动测速 = url-test,地区节点2,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f9-1f1fc.png
+日本自动测速 = url-test,地区节点3,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ef-1f1f5.png
+新加坡自动测速 = url-test,地区节点4,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f8-1f1ec.png
+韩国自动测速 = url-test,地区节点5,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f0-1f1f7.png
+马来西亚自动测速 = url-test,地区节点6,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f2-1f1fe.png
+美国自动测速 = url-test,地区节点7,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1fa-1f1f8.png
+英国自动测速 = url-test,地区节点8,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1ec-1f1e7.png
+德国自动测速 = url-test,地区节点9,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e9-1f1ea.png
+荷兰自动测速 = url-test,地区节点10,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1f3-1f1f1.png
+阿尔巴尼亚自动测速 = url-test,地区节点11,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e6-1f1f1.png
+加拿大自动测速 = url-test,地区节点12,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e8-1f1e6.png
+澳大利亚自动测速 = url-test,地区节点13,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e6-1f1fa.png
 
 [Rule]
 DOMAIN-SUFFIX,apps.apple.com,DIRECT
