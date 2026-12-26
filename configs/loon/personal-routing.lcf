@@ -6,7 +6,7 @@ dns-server = system
 # 请在 Loon 的节点订阅中添加机场，名称自定。筛选范围包含本地和订阅节点。
 
 [Remote Filter]
-有效节点 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).+"
+有效节点 = NameRegex,FilterKey="(?i)^(?!Tailscale$)(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).+"
 地区节点1 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:香港|Hong[ _-]*Kong|🇭🇰|(?:^|[^a-z])(?:HK)(?:[^a-z]|$))|九龙|九龍|Kowloon)"
 地区节点2 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:台湾|臺灣|台灣|Taiwan|🇹🇼|(?:^|[^a-z])(?:TW)(?:[^a-z]|$))|台北|臺北|高雄|Taipei|Kaohsiung)"
 地区节点3 = NameRegex,FilterKey="(?i)^(?!.*(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)).*(?:(?:日本|Japan|🇯🇵|(?:^|[^a-z])(?:JP)(?:[^a-z]|$))|东京|東京|大阪|福冈|福岡|Tokyo|Osaka|Fukuoka)"
@@ -52,6 +52,7 @@ PikPak = select,默认代理,香港自动测速,台湾自动测速,日本自动�
 澳大利亚自动测速 = url-test,地区节点13,url=https://www.gstatic.com/generate_204,interval=600,tolerance=50,img-url=https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/1f1e6-1f1fa.png
 
 [Rule]
+IP-CIDR,192.168.100.0/24,Tailscale,no-resolve
 DOMAIN-SUFFIX,apps.apple.com,DIRECT
 DOMAIN-SUFFIX,itunes.apple.com,DIRECT
 DOMAIN-SUFFIX,mzstatic.com,DIRECT
