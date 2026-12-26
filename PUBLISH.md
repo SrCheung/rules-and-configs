@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [FlClash](configs/flclash/README.md) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/flclash/dynamic-country.js> | 在「脚本 → 通过 URL 导入」添加一次。每家机场在「扩展 → 扩展脚本」绑定同一条远程脚本。点脚本旁的同步，或开启「资源 → 自动更新」。用规则模式检查预览。 |
 | [OpenClash](configs/openclash/README.md) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/openclash/personal-routing.conf> | 在「覆写模块」添加远程订阅，启用并应用。可设更新周期，也可手动更新模块后检查运行配置。 |
-| [Loon 完整配置](configs/loon/README.md) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf> | 在远程配置中导入，机场地址只在设备填写。更新前备份本地配置，若有「全覆盖更新」选项，关闭它以保留机场设置。 |
+| [Loon 完整配置](configs/loon/README.md) | <https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/personal-routing.lcf> | 在远程配置中导入，机场地址只在设备填写。先备份，避免全覆盖，按[家庭子网与更新](configs/loon/README.md#家庭子网与更新)核对本地节点、机场与规则。 |
 | Loon 已有配置 | [逐条复制订阅地址](configs/loon/subscriptions.md) | 在「订阅规则」刷新已添加的列表。新增列表、调整顺序或更改策略绑定时，按订阅页手动核对。 |
 
 仅粘贴过脚本全文的设备，需要先导入远程脚本并重新绑定。更新机场订阅只刷新节点来源。上游规则集按各自的 `interval` 下载，调整策略顺序或出口后仍需刷新脚本、模块或配置。

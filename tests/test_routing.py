@@ -1,3 +1,4 @@
+from ipaddress import ip_address, ip_network
 import json
 import re
 import subprocess
@@ -10,6 +11,36 @@ from loon import DIRECTORY, render_loon
 
 
 class LoonNodeTest(unittest.TestCase):
+    def test_home_route_only_in_loon_full_config(self):
+        policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+        shared = shared_policy(policy)
+        config, _, artifacts = render_loon(shared, region_filters())
+        local, remote = config.split("[Rule]\n")[1].split("[Remote Rule]\n")
+        expected = "IP-CIDR,192.168.100.0/24,Tailscale,no-resolve"
+        self.assertEqual(local.splitlines()[0], expected)
+        self.assertEqual([r for r in config.splitlines() if ",Tailscale" in r], [expected])
+        self.assertEqual(local.strip().splitlines()[-1], "FINAL,默认代理")
+        self.assertNotIn("[Proxy]", config)
+        self.assertNotIn("[Remote Proxy]", config)
+        self.assertNotIn("Tailscale", render_flclash(policy))
+        self.assertNotIn("Tailscale", render_openclash(shared))
+        for content in artifacts.values():
+            self.assertNotIn("Tailscale", content)
+
+        lan = "lan-ip-no-resolve.list"
+        self.assertRegex(remote, rf"/rules/{re.escape(lan)},policy=DIRECT,.*enabled=true")
+        entries = (DIRECTORY / "rules" / lan).read_text(encoding="utf-8").splitlines()
+        self.assertIn("IP-CIDR,192.168.0.0/16,no-resolve", entries)
+        routes = []
+        for rule in local.splitlines():
+            if rule.startswith("IP-CIDR,"):
+                _, network, target, *_ = rule.split(",")
+                routes.append((ip_network(network), target))
+        routes += [(ip_network(r.split(",")[1]), "DIRECT") for r in entries if r.startswith("IP-CIDR,")]
+        for addr in ("192.168.100.1", "192.168.100.203", "192.168.0.1", "192.168.99.255", "192.168.101.0"):
+            target = next(t for net, t in routes if ip_address(addr) in net)
+            self.assertEqual(target, "Tailscale" if addr.startswith("192.168.100.") else "DIRECT", addr)
+
     def test_unscoped_filters(self):
         policy = shared_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
         regions = region_filters()
@@ -20,7 +51,7 @@ class LoonNodeTest(unittest.TestCase):
         valid = re.compile(filters["有效节点"])
         for label in ("甲 HK01", "乙 Tokyo 02", "未知线路"):
             self.assertRegex(label, valid)
-        for label in ("剩余流量 10GB", "香港 到期时间", "JP 套餐到期", "官网：HK"):
+        for label in ("Tailscale", "剩余流量 10GB", "香港 到期时间", "JP 套餐到期", "官网：HK"):
             for pattern in filters.values():
                 self.assertNotRegex(label, pattern)
         for label, region in [("甲 HK01", "香港"), ("乙 🇭🇰 02", "香港"),

@@ -24,6 +24,8 @@ RULE_TYPES = {
 }
 RULE_TRANSLATIONS = {"NETWORK": "PROTOCOL", "DST-PORT": "DEST-PORT"}
 RULE_KEY = re.compile(r"(^|\()([A-Z][A-Z0-9-]*),")
+# Only the complete Loon profile may reference this device-local node.
+HOME_ROUTE = "IP-CIDR,192.168.100.0/24,Tailscale,no-resolve"
 NON_NODES = r"(?:[剩余餘]+流量|流量[剩余餘]+|套餐到期|到期时间|重置时间|机场公告|备用网址|官网[：:]|联系客服|客服交流群|remaining (?:traffic|data)|subscription expires)"
 # Loon 的筛选器不指定订阅名，覆盖设备当前可用的全部来源。
 REGION_ALIASES = {
@@ -154,7 +156,7 @@ def render_loon(policy, regions):
     if not local or not local[-1] or not local[-1].startswith("FINAL,"):
         raise ValueError("Loon 需要以 FINAL 作为最后一条本地规则")
 
-    filters = [f'有效节点 = NameRegex,FilterKey="(?i)^(?!.*{NON_NODES}).+"']
+    filters = [f'有效节点 = NameRegex,FilterKey="(?i)^(?!Tailscale$)(?!.*{NON_NODES}).+"']
     group_lines = []
 
     def add_group(name, kind, options):
@@ -191,7 +193,7 @@ def render_loon(policy, regions):
         "# 请在 Loon 的节点订阅中添加机场，名称自定。筛选范围包含本地和订阅节点。",
         "[Remote Filter]\n" + "\n".join(filters),
         "[Proxy Group]\n" + "\n".join(group_lines),
-        "[Rule]\n" + "\n".join(rule for rule in local if rule is not None),
+        f"[Rule]\n{HOME_ROUTE}\n" + "\n".join(rule for rule in local if rule is not None),
         "[Remote Rule]\n" + "\n".join(subscriptions),
     ]
     return "\n\n".join(sections) + "\n", list(feeds.values()), rule_subscriptions(local, subscriptions)

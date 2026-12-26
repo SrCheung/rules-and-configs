@@ -15,6 +15,19 @@ https://raw.githubusercontent.com/SrCheung/rules-and-configs/main/configs/loon/p
 
 [Loon 节点筛选](https://nsloon.app/docs/Node/nodefilter/) · [节点订阅](https://nsloon.app/docs/Node/subscription/)
 
+## 家庭子网与更新
+
+[生成器](../../loon.py) 在完整配置的 `[Rule]` 首行写入以下例外，单条规则订阅不含此项。
+
+```ini
+IP-CIDR,192.168.100.0/24,Tailscale,no-resolve
+```
+
+- 每台访问设备在 Loon 内配置唯一名为 `Tailscale` 的本地节点，登录相应组网并接受子网路由（`accept-routes=true`）。仅访问子网无需互联网出口（`exit-node=none`）。该名称从通用节点筛选中排除。家中子网路由器须在线并发布该 /24，路由已获批，访问权限和防火墙允许目标服务。[Loon 节点说明](https://nsloon.app/docs/Node/) · [Tailscale 子网路由](https://tailscale.com/docs/features/subnet-routers)
+- 使用规则模式。直接访问 IP 时，本地例外先于 LAN 订阅中的 /16 直连。其他网段沿用原策略。同一 /24 在本地和家中重叠时，进入 Loon 的相同目标地址无法按位置区分，请改用不重叠的网段或分场景配置。检查系统或 TUN 是否绕过该段。
+- 更新前私下备份当前配置。更新当前完整配置，若提供「替换并保留节点和证书」则选用，关闭「全覆盖更新」。不同版本的保留范围可能不同，切勿假定自定义规则、机场订阅或设备身份会全部保留。没有明确保留选项时先用副本验证。更新后逐项对照备份，恢复缺失的本地设置，家庭规则只留一条，置于更宽直连规则之前。仅刷新规则列表不会更新本地段。
+- 在请求记录中确认家庭地址命中 /24 和 Tailscale，公司地址命中 LAN 直连。新设备和 iCloud 同步后也需独立检查。节点、机场链接及证书仅保存在私人配置中。
+
 ## 沿用现有配置和机场
 
 在手机上打开 [Loon 规则订阅页](subscriptions.md)，从上到下点击「在 Loon 打开」并选择对应策略。也可以复制各行 Raw 链接，在「配置 → 订阅规则」逐条添加。原来的机场继续在「节点订阅」里管理。 [Loon 导入说明](https://nsloon.app/docs/Scheme/) · [Loon 规则订阅说明](https://nsloon.app/docs/Rule/sub_rule/)
